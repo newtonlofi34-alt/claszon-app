@@ -1439,12 +1439,23 @@
             console.log("Firebase Initialized");
         } catch (error) {
             console.error("Firebase initialization failed:", error);
-            document.body.innerHTML = `<div class="alert alert-danger m-5 position-fixed top-0 start-0 end-0" style="z-index: 10000;">Critical Error: Could not connect. Check Firebase config & console. Error: ${error.message}</div>`;
+            const errorBanner = document.createElement('div'); errorBanner.className = 'alert alert-danger m-5 position-fixed top-0 start-0 end-0'; errorBanner.style.zIndex = '10000'; errorBanner.textContent = 'Critical Error: Could not connect. Check Firebase config & console.'; document.body.appendChild(errorBanner);
         }
 
          const getElement = (id) => document.getElementById(id);
          const querySel = (selector) => document.querySelector(selector);
          const querySelAll = (selector) => document.querySelectorAll(selector);
+
+         // SECURITY: Treat all Firebase/user-controlled values as untrusted before HTML insertion.
+         const escapeHTML = (value) => String(value ?? '').replace(/[&<>\"']/g, (ch) => ({
+             '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;'
+         }[ch]));
+         const safeHttpsUrl = (value) => {
+             try {
+                 const parsed = new URL(String(value || ''), window.location.href);
+                 return parsed.protocol === 'https:' ? parsed.href : '';
+             } catch (_) { return ''; }
+         };
          const elements = {
              sections: querySelAll('.section'), bottomNavItems: querySelAll('.bottom-nav .nav-item'), globalLoader: getElement('globalLoaderEl'),
              headerBackBtn: getElement('headerBackBtnEl'), headerTitleContainer: getElement('headerTitleContainerEl'), headerGameTitle: getElement('headerGameTitleEl'), headerWalletChip: getElement('headerWalletChipEl'), headerChipBalance: getElement('headerChipBalanceEl'), headerUserGreeting: getElement('headerUserGreetingEl'), appLogo: getElement('appLogoEl'), notificationBtn: getElement('notificationBtnEl'), notificationBadge: querySel('.notification-badge'),
@@ -1740,8 +1751,10 @@ https://adixclash.wuaze.com/?i=1`;
             
             try { 
                 tempReferralCode = elements.signupReferralCodeInput.value.trim(); 
-                const cred = await createUserWithEmailAndPassword(auth, em, pw); 
-                await update(ref(db, `users/${cred.user.uid}`), { displayName: name, phoneNumber: ph }); 
+                // Firebase Authentication creates the account. The profile is
+                // initialized field-by-field in handleAuthStateChange so the
+                // database rules never grant users blanket write access to users/{uid}.
+                await createUserWithEmailAndPassword(auth, em, pw);
             } catch (e) { 
                 console.error("Signup Error:", e); 
                 let m = `Signup failed.`; 
@@ -1973,46 +1986,38 @@ document.addEventListener('keydown', (e) => {
                      const snapshot = await get(userRef);
                      if (snapshot.exists()) {
                          userProfile = snapshot.val();
-                         await update(userRef, { lastLogin: serverTimestamp() });
+                         await set(ref(db, `users/${user.uid}/lastLogin`), serverTimestamp());
                      } else {
                          console.log("New user detected, creating profile...");
-                         const signupBonus = appSettings.signupBonus ?? 10;
                          const displayName = user.displayName || elements.signupNameInput.value.trim() || user.email?.split('@')[0] || `User${user.uid.substring(0,5)}`;
 
+                         // Create only non-privileged profile fields individually.
+                         // Wallet values start at zero; signup rewards/referral credits
+                         // must be issued by a trusted backend, never by client code.
                          const newUserProfile = {
-                             uid: user.uid, displayName: displayName, email: user.email || null, phoneNumber: user.phoneNumber || elements.signupPhoneInput.value.trim() || null, photoURL: user.photoURL || null,
-                             balance: signupBonus, winningCash: 0, bonusCash: signupBonus, totalMatches: 0, wonMatches: 0, totalEarnings: 0, referralEarnings: 0, createdAt: serverTimestamp(),
-                             referralCode: generateReferralCode(), joinedTournaments: {}, isAdmin: false,
+                             uid: user.uid,
+                             displayName: displayName,
+                             email: user.email || null,
+                             phoneNumber: user.phoneNumber || elements.signupPhoneInput.value.trim() || null,
+                             photoURL: user.photoURL || null,
+                             balance: 0,
+                             winningCash: 0,
+                             bonusCash: 0,
+                             totalMatches: 0,
+                             wonMatches: 0,
+                             totalEarnings: 0,
+                             referralEarnings: 0,
+                             createdAt: serverTimestamp(),
+                             referralCode: generateReferralCode(),
                              lastCheckedNotifications: Date.now(),
                              lastLogin: serverTimestamp()
                          };
 
-                         if (referralCodeFromSignup) {
-                             const q = query(ref(db, 'users'), orderByChild('referralCode'), equalTo(referralCodeFromSignup));
-                             const referrerSnapshot = await get(q);
-                             if (referrerSnapshot.exists()) {
-                                 const referrerData = referrerSnapshot.val();
-                                 const referrerId = Object.keys(referrerData)[0];
-                                 const referrerProfile = referrerData[referrerId];
-                                 const pendingReferralRef = push(ref(db, 'pendingReferrals'));
-                                 await set(pendingReferralRef, {
-                                     referrerUid: referrerId,
-                                     referrerEmail: referrerProfile.email,
-                                     referredUid: user.uid,
-                                     referredEmail: user.email,
-                                     status: 'pending',
-                                     timestamp: serverTimestamp()
-                                 });
-                                 console.log(`Pending referral created for referrer ${referrerId} by new user ${user.uid}`);
-                                 newUserProfile.referredBy = referrerId;
-                             }
+                         const profileFields = Object.entries(newUserProfile);
+                         for (const [field, value] of profileFields) {
+                             await set(ref(db, `users/${user.uid}/${field}`), value);
                          }
-                         
-                         await set(userRef, newUserProfile);
                          userProfile = newUserProfile;
-                         if (signupBonus > 0) {
-                            await recordTransaction(user.uid, 'signup_bonus', signupBonus, `Welcome Bonus`);
-                         }
                      }
                      populateUserInfo(user, userProfile); setupRealtimeListeners(user.uid); updateGlobalUI(true);
                      loadAndDisplayNotifications();
@@ -2241,30 +2246,31 @@ document.addEventListener('keydown', (e) => {
 
                 leaderboardData.forEach(user => {
                     const displayName = user.displayName || user.email?.split('@')[0] || 'User';
-                    const photoURL = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=1E293B&color=E2E8F0&bold=true&size=45`;
+                    const candidatePhotoURL = safeHttpsUrl(user.photoURL);
+                    const photoURL = candidatePhotoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=1E293B&color=E2E8F0&bold=true&size=45`;
                     const displayEarnings = user.leaderboardDisplayEarnings || 0; 
                     
                     const itemEl = document.createElement('div');
                     itemEl.className = 'leaderboard-item';
                     itemEl.innerHTML = `
-                        <div class="leaderboard-rank">#${user.leaderboardRank}</div>
-                        <img src="${photoURL}" alt="${displayName}" class="leaderboard-avatar">
+                        <div class="leaderboard-rank">#${escapeHTML(user.leaderboardRank)}</div>
+                        <img src="${escapeHTML(photoURL)}" alt="${escapeHTML(displayName)}" class="leaderboard-avatar" loading="lazy" referrerpolicy="no-referrer">
                         <div class="leaderboard-user-info">
-                            <div class="leaderboard-name">${displayName}</div>
+                            <div class="leaderboard-name">${escapeHTML(displayName)}</div>
                         </div>
-                        <div class="leaderboard-earnings">₹ ${displayEarnings.toLocaleString('en-IN')}</div>
+                        <div class="leaderboard-earnings">₹ ${Number(displayEarnings || 0).toLocaleString('en-IN')}</div>
                     `;
                     listEl.appendChild(itemEl);
                 });
 
             } catch(error) {
                  console.error("Error loading leaderboard:", error);
-                 listEl.innerHTML = `<p class="text-center text-danger">Could not load leaderboard. ${error.message}</p>`;
+                 listEl.textContent = `Could not load leaderboard. ${String(error.message || 'Unknown error')}`;
             }
         }
         
         async function recordTransaction(userId, type, amount, description, details = {}) { if (!userId) return; const transactionRef = ref(db, `transactions/${userId}`); const newTransaction = { type, amount, description, timestamp: serverTimestamp(), ...details }; try { await push(transactionRef, newTransaction); console.log(`Transaction recorded: ${type}, Amount: ${amount}`); } catch (e) { console.error("Transaction record failed:", e); } }
-        async function loadRecentTransactions() { if (!currentUser || !elements.recentTransactionsList) return; const limit = 5; elements.recentTransactionsList.innerHTML = ''; elements.recentTransactionsList.classList.add('placeholder-glow'); for (let i = 0; i < 3; i++) elements.recentTransactionsList.innerHTML += `<div class="custom-card p-2 mb-2 placeholder-glow"><div class="d-flex justify-content-between"><span class="placeholder col-5 h-16"></span><span class="placeholder col-3 h-16"></span></div><div class="small text-secondary mt-1"><span class="placeholder col-6 h-14"></span></div></div>`; if (elements.noTransactionsMessage) { elements.noTransactionsMessage.style.display = 'block'; elements.noTransactionsMessage.textContent = 'Loading transactions...'; } try { const transRef = query(ref(db, `transactions/${currentUser.uid}`), limitToLast(limit)); const s = await get(transRef); const transactions = s.val() || {}; const sortedT = Object.values(transactions).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); removePlaceholders(elements.recentTransactionsList); elements.recentTransactionsList.innerHTML = ''; if (sortedT.length > 0) { if (elements.noTransactionsMessage) elements.noTransactionsMessage.style.display = 'none'; sortedT.forEach(t => { const item = document.createElement('div'); item.className = 'custom-card p-2 mb-2 d-flex justify-content-between align-items-center'; const isCr = t.amount > 0; const amt = `${isCr ? '+' : ''}₹ ${Math.abs(t.amount || 0).toFixed(2)}`; const time = t.timestamp ? new Date(t.timestamp).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'N/A'; item.innerHTML = `<div><div class="small fw-bold">${t.description || t.type || 'Txn'}</div><div class="small text-secondary">${time}</div></div><div class="fw-bold ${isCr ? 'text-success' : 'text-danger'}">${amt}</div>`; elements.recentTransactionsList.appendChild(item); }); } else if (elements.noTransactionsMessage) { elements.noTransactionsMessage.style.display = 'block'; elements.noTransactionsMessage.textContent = 'No recent transactions.'; } } catch (e) { console.error("Transactions load failed:", e); removePlaceholders(elements.recentTransactionsList); elements.recentTransactionsList.innerHTML = '<p class="text-danger tc">Could not load transactions.</p>'; if (elements.noTransactionsMessage) elements.noTransactionsMessage.style.display = 'none'; } }
+        async function loadRecentTransactions() { if (!currentUser || !elements.recentTransactionsList) return; const limit = 5; elements.recentTransactionsList.innerHTML = ''; elements.recentTransactionsList.classList.add('placeholder-glow'); for (let i = 0; i < 3; i++) elements.recentTransactionsList.innerHTML += `<div class="custom-card p-2 mb-2 placeholder-glow"><div class="d-flex justify-content-between"><span class="placeholder col-5 h-16"></span><span class="placeholder col-3 h-16"></span></div><div class="small text-secondary mt-1"><span class="placeholder col-6 h-14"></span></div></div>`; if (elements.noTransactionsMessage) { elements.noTransactionsMessage.style.display = 'block'; elements.noTransactionsMessage.textContent = 'Loading transactions...'; } try { const transRef = query(ref(db, `transactions/${currentUser.uid}`), limitToLast(limit)); const s = await get(transRef); const transactions = s.val() || {}; const sortedT = Object.values(transactions).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); removePlaceholders(elements.recentTransactionsList); elements.recentTransactionsList.innerHTML = ''; if (sortedT.length > 0) { if (elements.noTransactionsMessage) elements.noTransactionsMessage.style.display = 'none'; sortedT.forEach(t => { const item = document.createElement('div'); item.className = 'custom-card p-2 mb-2 d-flex justify-content-between align-items-center'; const isCr = t.amount > 0; const amt = `${isCr ? '+' : ''}₹ ${Math.abs(t.amount || 0).toFixed(2)}`; const time = t.timestamp ? new Date(t.timestamp).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'N/A'; item.innerHTML = `<div><div class="small fw-bold">${escapeHTML(t.description || t.type || 'Txn')}</div><div class="small text-secondary">${escapeHTML(time)}</div></div><div class="fw-bold ${isCr ? 'text-success' : 'text-danger'}">${escapeHTML(amt)}</div>`; elements.recentTransactionsList.appendChild(item); }); } else if (elements.noTransactionsMessage) { elements.noTransactionsMessage.style.display = 'block'; elements.noTransactionsMessage.textContent = 'No recent transactions.'; } } catch (e) { console.error("Transactions load failed:", e); removePlaceholders(elements.recentTransactionsList); elements.recentTransactionsList.innerHTML = '<p class="text-danger tc">Could not load transactions.</p>'; if (elements.noTransactionsMessage) elements.noTransactionsMessage.style.display = 'none'; } }
         
         function handleWithdrawClick() {
             if (!currentUser || !elements.withdrawMethodModalInstance) return;
@@ -2310,97 +2316,74 @@ document.addEventListener('keydown', (e) => {
             elements.withdrawModalInstance.show();
         }
 
-        async function submitWithdrawRequestHandler() { 
-            if (!currentUser || !elements.withdrawModalInstance || !currentWithdrawData.method) return; 
-            const amt = parseFloat(elements.withdrawAmountInput.value); 
-            const mtd = elements.withdrawMethodInput.value.trim(); 
-            const wc = userProfile.winningCash || 0; const minW = appSettings?.minWithdraw || 10; 
-            clearStatusMessage(elements.withdrawStatusMessage); 
-            if (isNaN(amt) || amt <= 0) { showStatusMessage(elements.withdrawStatusMessage, 'Invalid amount.', 'warning'); return; } 
-            if (amt < minW) { showStatusMessage(elements.withdrawStatusMessage, `Min withdraw ₹ ${minW}.`, 'warning'); return; } 
-            if (amt > wc) { showStatusMessage(elements.withdrawStatusMessage, 'Insufficient winning balance.', 'warning'); return; } 
-            if (!mtd) { showStatusMessage(elements.withdrawStatusMessage, 'Enter withdrawal account details.', 'warning'); return; } 
+        async function submitWithdrawRequestHandler() {
+            if (!currentUser || !elements.withdrawModalInstance || !currentWithdrawData.method) return;
+            const amt = Number(elements.withdrawAmountInput.value);
+            const mtd = elements.withdrawMethodInput.value.trim();
+            const wc = Number(userProfile.winningCash || 0);
+            const minW = Number(appSettings?.minWithdraw || 10);
+            clearStatusMessage(elements.withdrawStatusMessage);
 
-            const gstPercent = getWithdrawGstPercent();
-            const gstAmount = Number(((amt * gstPercent) / 100).toFixed(2));
-            const netAmount = Math.max(0, Number((amt - gstAmount).toFixed(2)));
-            
-            elements.submitWithdrawRequestBtn.disabled = true; 
-            elements.submitWithdrawRequestBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Sending...'; 
-            let transactionCommitted = false; 
-            try { 
-                const uRef = ref(db, `users/${currentUser.uid}`); 
-                const txResult = await runTransaction(uRef, (prof) => { 
-                    if (prof) { 
-                        if ((prof.winningCash || 0) >= amt) { 
-                            prof.winningCash = Number(((prof.winningCash || 0) - amt).toFixed(2)); 
-                            prof.balance = Math.max(0, Number(((prof.balance || 0) - amt).toFixed(2)));
-                            return prof; 
-                        } else { 
-                            throw new Error("Insufficient winning balance (Tx)."); 
-                        } 
-                    } else { 
-                        throw new Error("Profile missing (Tx)."); 
-                    } 
-                }); 
-                if (!txResult.committed) { throw new Error("Failed to update balance. Please try again."); } 
-                transactionCommitted = true; 
-                
-                const wrRef = ref(db, 'withdrawals'); 
-                const newReq = { 
-                    userId: currentUser.uid, 
-                    userName: userProfile.displayName || currentUser.email, 
-                    amount: netAmount,
-                    requestedAmount: amt,
-                    gstPercent: gstPercent,
-                    gstAmount: gstAmount,
-                    netAmount: netAmount,
-                    methodDetails: { 
-                        methodName: currentWithdrawData.method, 
-                        accountInfo: mtd,
-                        upiId: mtd
-                    }, 
-                    walletDeducted: true,
-                    status: 'pending', 
-                    requestTimestamp: serverTimestamp(), 
-                    userEmail: currentUser.email || 'N/A' 
-                }; 
-                const newWithdrawalRef = await push(wrRef, newReq); 
-                await recordTransaction(currentUser.uid, 'withdraw_request', -amt, `Withdrawal to ${currentWithdrawData.method} (${mtd}) | Net ₹${netAmount.toFixed(2)} (GST ₹${gstAmount.toFixed(2)})`, { withdrawalId: newWithdrawalRef.key, requestedAmount: amt, gstPercent, gstAmount, netAmount }); 
-                
-                showStatusMessage(elements.withdrawStatusMessage, `Withdrawal request submitted! ₹ ${netAmount.toFixed(2)} (after ${gstPercent}% GST: ₹ ${gstAmount.toFixed(2)}) will be transferred to your UPI shortly.`, 'success', false); 
-                setTimeout(() => { if (elements.withdrawModalInstance) elements.withdrawModalInstance.hide(); }, 2500); 
-                if (currentSectionId === 'wallet-section') loadRecentTransactions(); 
-            } catch (e) { 
-                console.error("Withdraw error:", e); 
-                showStatusMessage(elements.withdrawStatusMessage, `Error: ${e.message}`, 'danger'); 
-                if (transactionCommitted) { 
-                    console.warn("Attempting to refund winning cash and balance..."); 
-                    const uRef = ref(db, `users/${currentUser.uid}`); 
-                    try { 
-                        await runTransaction(uRef, (prof) => { 
-                            if (prof) { 
-                                prof.winningCash = Number(((prof.winningCash || 0) + amt).toFixed(2)); 
-                                prof.balance = Number(((prof.balance || 0) + amt).toFixed(2)); 
-                            } 
-                            return prof; 
-                        }); 
-                        await recordTransaction(currentUser.uid, 'withdraw_failed_refund', amt, `Refund Failed Withdrawal Request`); 
-                        showStatusMessage(elements.withdrawStatusMessage, `Error: ${e.message}. Amount refunded.`, 'danger'); 
-                    } catch (refundError) { 
-                        console.error("CRITICAL: FAILED TO REFUND WINNING CASH!", refundError); 
-                        showStatusMessage(elements.withdrawStatusMessage, `Error: ${e.message}. CRITICAL: Failed to refund amount! Contact support.`, 'danger', false); 
-                    } 
-                } 
-            } finally { 
-                elements.submitWithdrawRequestBtn.disabled = false; 
-                elements.submitWithdrawRequestBtn.innerHTML = 'Submit Request'; 
-            } 
+            if (!Number.isFinite(amt) || amt <= 0 || Math.round(amt * 100) !== amt * 100) {
+                showStatusMessage(elements.withdrawStatusMessage, 'Enter a valid amount with maximum 2 decimal places.', 'warning'); return;
+            }
+            if (amt < minW) {
+                showStatusMessage(elements.withdrawStatusMessage, `Min withdraw ₹ ${minW}.`, 'warning'); return;
+            }
+            if (amt > wc) {
+                showStatusMessage(elements.withdrawStatusMessage, 'Insufficient winning balance.', 'warning'); return;
+            }
+            if (!/^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/.test(mtd)) {
+                showStatusMessage(elements.withdrawStatusMessage, 'Enter a valid UPI ID (example: name@bank).', 'warning'); return;
+            }
+
+            elements.submitWithdrawRequestBtn.disabled = true;
+            elements.submitWithdrawRequestBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Sending...';
+            try {
+                const token = await currentUser.getIdToken();
+                const apiBase = (window.ZAPUPI_API_BASE || 'https://ff-payment-backend.onrender.com').replace(/\/$/, '');
+                const response = await fetch(`${apiBase}/api/withdrawals/request`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        amount: amt,
+                        upiId: mtd,
+                        method: currentWithdrawData.method
+                    })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || result.success !== true) {
+                    throw new Error(result.message || 'Withdrawal request failed. Please try again.');
+                }
+
+                if (typeof userProfile === 'object' && userProfile) {
+                    userProfile.winningCash = Number(result.winningCash ?? (wc - amt));
+                    userProfile.balance = Number(result.balance ?? Math.max(0, Number(userProfile.balance || 0) - amt));
+                }
+                if (elements.withdrawModalBalance) {
+                    elements.withdrawModalBalance.textContent = `₹ ${Number(userProfile.winningCash || 0).toFixed(2)}`;
+                }
+                if (typeof populateUserInfo === 'function') populateUserInfo(currentUser, userProfile);
+                showStatusMessage(elements.withdrawStatusMessage,
+                    `Withdrawal request submitted! ₹ ${Number(result.netAmount).toFixed(2)} will be transferred to your UPI after approval.`,
+                    'success', false);
+                if (currentSectionId === 'wallet-section') loadRecentTransactions();
+                setTimeout(() => { if (elements.withdrawModalInstance) elements.withdrawModalInstance.hide(); }, 2500);
+            } catch (e) {
+                console.error('Withdraw request error:', e);
+                showStatusMessage(elements.withdrawStatusMessage, `Error: ${e.message || 'Unable to submit withdrawal request.'}`, 'danger', false);
+            } finally {
+                elements.submitWithdrawRequestBtn.disabled = false;
+                elements.submitWithdrawRequestBtn.innerHTML = 'Submit Request';
+            }
         }
 
-        async function handleMatchDetailsClick(event) { if (!elements.matchDetailsModalInstance) return; const tId = event.currentTarget.dataset.tournamentId; if (!tId) return; elements.matchDetailsModalTitle.textContent = 'Loading...'; elements.matchDetailsModalBody.innerHTML = '<div class="tc p-5"><div class="spinner-border spinner-border-sm"></div></div>'; elements.matchDetailsModalInstance.show(); try { const tRef = ref(db, `tournaments/${tId}`); const s = await get(tRef); if (s.exists()) { const t = s.val(); const gName = appSettings.games?.[t.gameId]?.name || t.gameId || 'N/A'; const sTimeLoc = t.startTime ? new Date(t.startTime).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short'}) : 'TBA'; let pDistHTML = ''; if (t.prizeDistribution) { let fmtDist = ''; if (typeof t.prizeDistribution === 'object') { fmtDist = Object.entries(t.prizeDistribution).map(([rank, prize]) => `Rank ${rank}: ₹ ${prize}`).join('\n'); } else { fmtDist = String(t.prizeDistribution).replace(/\\n/g, '\n'); } pDistHTML = `<h5>Prize Distribution:</h5><pre>${fmtDist}</pre>`; } const desc = t.description || 'Standard rules apply.'; const fmtDesc = desc.replace(/\n/g, '<br>'); elements.matchDetailsModalTitle.textContent = t.name || 'Match Details'; elements.matchDetailsModalBody.innerHTML = `<p><strong>Game:</strong> ${gName}</p><p><strong>Mode:</strong> ${t.mode || 'N/A'}</p><p><strong>Map:</strong> ${t.map || 'N/A'}</p><p><strong>Starts:</strong> ${sTimeLoc}</p><hr><p><strong>Entry:</strong> ${t.entryFee > 0 ? `₹ ${t.entryFee}` : 'Free'}</p><p><strong>Prize:</strong> ₹ ${t.prizePool || 0}</p><p><strong>Per Kill:</strong> ₹ ${t.perKillPrize || 0}</p><p><strong>Max Players:</strong> ${t.maxPlayers > 0 ? t.maxPlayers : 'Unlimited'}</p><hr><h5>Rules:</h5><div style="white-space: pre-wrap; line-height: 1.6;">${fmtDesc}</div>${pDistHTML}`; } else elements.matchDetailsModalBody.innerHTML = '<p class="text-danger">Details not found.</p>'; } catch (e) { console.error("Details load failed:", e); elements.matchDetailsModalBody.innerHTML = '<p class="text-danger">Error loading details.</p>'; } }
+        async function handleMatchDetailsClick(event) { if (!elements.matchDetailsModalInstance) return; const tId = event.currentTarget.dataset.tournamentId; if (!tId) return; elements.matchDetailsModalTitle.textContent = 'Loading...'; elements.matchDetailsModalBody.innerHTML = '<div class="tc p-5"><div class="spinner-border spinner-border-sm"></div></div>'; elements.matchDetailsModalInstance.show(); try { const tRef = ref(db, `tournaments/${tId}`); const s = await get(tRef); if (s.exists()) { const t = s.val(); const gName = appSettings.games?.[t.gameId]?.name || t.gameId || 'N/A'; const sTimeLoc = t.startTime ? new Date(t.startTime).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short'}) : 'TBA'; let pDistHTML = ''; if (t.prizeDistribution) { let fmtDist = ''; if (typeof t.prizeDistribution === 'object') { fmtDist = Object.entries(t.prizeDistribution).map(([rank, prize]) => `Rank ${escapeHTML(rank)}: ₹ ${escapeHTML(prize)}`).join('\n'); } else { fmtDist = escapeHTML(String(t.prizeDistribution).replace(/\\n/g, '\n')); } pDistHTML = `<h5>Prize Distribution:</h5><pre>${fmtDist}</pre>`; } const desc = t.description || 'Standard rules apply.'; const fmtDesc = escapeHTML(desc).replace(/\n/g, '<br>'); elements.matchDetailsModalTitle.textContent = t.name || 'Match Details'; elements.matchDetailsModalBody.innerHTML = `<p><strong>Game:</strong> ${escapeHTML(gName)}</p><p><strong>Mode:</strong> ${escapeHTML(t.mode || 'N/A')}</p><p><strong>Map:</strong> ${escapeHTML(t.map || 'N/A')}</p><p><strong>Starts:</strong> ${escapeHTML(sTimeLoc)}</p><hr><p><strong>Entry:</strong> ${t.entryFee > 0 ? `₹ ${escapeHTML(t.entryFee)}` : 'Free'}</p><p><strong>Prize:</strong> ₹ ${escapeHTML(t.prizePool || 0)}</p><p><strong>Per Kill:</strong> ₹ ${escapeHTML(t.perKillPrize || 0)}</p><p><strong>Max Players:</strong> ${t.maxPlayers > 0 ? escapeHTML(t.maxPlayers) : 'Unlimited'}</p><hr><h5>Rules:</h5><div style="white-space: pre-wrap; line-height: 1.6;">${fmtDesc}</div>${pDistHTML}`; } else elements.matchDetailsModalBody.innerHTML = '<p class="text-danger">Details not found.</p>'; } catch (e) { console.error("Details load failed:", e); elements.matchDetailsModalBody.innerHTML = '<p class="text-danger">Error loading details.</p>'; } }
         async function handleIdPasswordClick(event) { if (!elements.idPasswordModalInstance) return; const tId = event.currentTarget.dataset.tournamentId; if (!tId) return; if (!currentUser || !userProfile?.joinedTournaments?.[tId]) { alert("Join the tournament first or refresh the page."); return; } elements.roomIdDisplay.innerHTML = '<span class="placeholder col-6"></span>'; elements.roomPasswordDisplay.innerHTML = '<span class="placeholder col-6"></span>'; elements.idPasswordModalInstance.show(); try { const tournamentRef = ref(db, `tournaments/${tId}`); const s = await get(tournamentRef); removePlaceholders(elements.roomIdDisplay.closest('.placeholder-glow')); removePlaceholders(elements.roomPasswordDisplay.closest('.placeholder-glow')); if (s.exists()) { const tournamentData = s.val(); if (tournamentData.showIdPass) { elements.roomIdDisplay.textContent = tournamentData.roomId || 'Not updated yet'; elements.roomPasswordDisplay.textContent = tournamentData.roomPassword || 'Not updated yet'; } else { elements.roomIdDisplay.textContent = 'Hidden by Admin'; elements.roomPasswordDisplay.textContent = 'Hidden by Admin'; } } else { elements.roomIdDisplay.textContent = 'Not Found'; elements.roomPasswordDisplay.textContent = 'Not Found'; } } catch (e) { console.error("ID/Pass fetch error:", e); removePlaceholders(elements.roomIdDisplay.closest('.placeholder-glow')); removePlaceholders(elements.roomPasswordDisplay.closest('.placeholder-glow')); elements.roomIdDisplay.textContent = 'Error'; elements.roomPasswordDisplay.textContent = 'Error'; alert("Error loading ID/Password."); } }
-        async function handlePolicyClick(event) { if (!elements.policyModalInstance) return; event.preventDefault(); const target = event.currentTarget; const policyType = target.dataset.policy; if (!policyType) return; let title = '', modalBodyContent = '<div class="text-center p-5"><div class="spinner-border spinner-border-sm"></div></div>'; elements.policyModalBody.innerHTML = modalBodyContent; switch (policyType) { case 'privacy': title = 'Privacy Policy'; modalBodyContent = appSettings.policyPrivacy || 'Content not available.'; break; case 'terms': title = 'Terms and Conditions'; modalBodyContent = appSettings.policyTerms || 'Content not available.'; break; case 'refund': title = 'Refund and Cancellation'; modalBodyContent = appSettings.policyRefund || 'Content not available.'; break; case 'fairPlay': title = 'Fair Play Policy'; modalBodyContent = appSettings.policyFairPlay || 'Content not available.'; break; case 'refer': title = 'Refer & Earn'; if (!currentUser) { alert("Login to view referral."); return; } const refCode = userProfile.referralCode || 'N/A'; const referralBonus = appSettings.referralBonus || 5; modalBodyContent = `<div class="text-center"><h4>Refer Friends!</h4><p class="text-secondary">Share code & earn!</p><div class="my-4 p-3" style="background: var(--primary-bg); border-radius: 8px;"><p class="small text-secondary mb-1">Your Code:</p><h3 class="text-accent referral-code" id="referralCodeDisplay">${refCode}</h3><div class="mt-3"><button class="btn btn-sm btn-custom btn-custom-secondary me-2 copy-btn" data-target="#referralCodeDisplay"><i class="bi bi-clipboard"></i> Copy</button><button class="btn btn-sm btn-custom btn-custom-secondary" id="shareReferralBtn"><i class="bi bi-share-fill"></i> Share</button></div></div><p class="mt-3 small text-secondary">Get ₹ ${referralBonus} when your friend joins using your code, and they get a signup bonus!</p></div>`; break; default: title = 'Info'; modalBodyContent = '<p>Content unavailable.</p>'; } elements.policyModalTitle.textContent = title; if (typeof modalBodyContent === 'string' && policyType !== 'refer') { elements.policyModalBody.innerHTML = modalBodyContent.replace(/\n/g, '<br>'); } else { elements.policyModalBody.innerHTML = modalBodyContent; } elements.policyModalInstance.show(); }
+        async function handlePolicyClick(event) { if (!elements.policyModalInstance) return; event.preventDefault(); const target = event.currentTarget; const policyType = target.dataset.policy; if (!policyType) return; let title = '', modalBodyContent = '<div class="text-center p-5"><div class="spinner-border spinner-border-sm"></div></div>'; elements.policyModalBody.innerHTML = modalBodyContent; switch (policyType) { case 'privacy': title = 'Privacy Policy'; modalBodyContent = appSettings.policyPrivacy || 'Content not available.'; break; case 'terms': title = 'Terms and Conditions'; modalBodyContent = appSettings.policyTerms || 'Content not available.'; break; case 'refund': title = 'Refund and Cancellation'; modalBodyContent = appSettings.policyRefund || 'Content not available.'; break; case 'fairPlay': title = 'Fair Play Policy'; modalBodyContent = appSettings.policyFairPlay || 'Content not available.'; break; case 'refer': title = 'Refer & Earn'; if (!currentUser) { alert("Login to view referral."); return; } const refCode = userProfile.referralCode || 'N/A'; const referralBonus = appSettings.referralBonus || 5; modalBodyContent = `<div class="text-center"><h4>Refer Friends!</h4><p class="text-secondary">Share code & earn!</p><div class="my-4 p-3" style="background: var(--primary-bg); border-radius: 8px;"><p class="small text-secondary mb-1">Your Code:</p><h3 class="text-accent referral-code" id="referralCodeDisplay">${escapeHTML(refCode)}</h3><div class="mt-3"><button class="btn btn-sm btn-custom btn-custom-secondary me-2 copy-btn" data-target="#referralCodeDisplay"><i class="bi bi-clipboard"></i> Copy</button><button class="btn btn-sm btn-custom btn-custom-secondary" id="shareReferralBtn"><i class="bi bi-share-fill"></i> Share</button></div></div><p class="mt-3 small text-secondary">Get ₹ ${referralBonus} when your friend joins using your code, and they get a signup bonus!</p></div>`; break; default: title = 'Info'; modalBodyContent = '<p>Content unavailable.</p>'; } elements.policyModalTitle.textContent = title; if (typeof modalBodyContent === 'string' && policyType !== 'refer') { elements.policyModalBody.innerHTML = modalBodyContent.replace(/\n/g, '<br>'); } else { elements.policyModalBody.innerHTML = modalBodyContent; } elements.policyModalInstance.show(); }
         function setupRealtimeListeners(uid) { if (!uid || !db || !currentUser) return; detachAllDbListeners(); const uRef = ref(db, `users/${uid}`); const listFunc = onValue(uRef, (s) => { if (currentUser && currentUser.uid === uid) { if (s.exists()) { const oldProfile = userProfile; userProfile = s.val(); populateUserInfo(currentUser, userProfile); if (currentSectionId === 'my-contests-section') loadMyContests(); if (currentSectionId === 'wallet-section') loadRecentTransactions(); if (oldProfile.lastCheckedNotifications !== userProfile.lastCheckedNotifications) { loadAndDisplayNotifications(); } } else { alert("Account data missing or deleted. Logging out."); logoutUser(); } } else { off(uRef, 'value', listFunc); } }, (e) => { console.error("Listener error (user profile):", e); }); dbListeners['userProfile'] = { path: `users/${uid}`, func: listFunc }; }
         function detachAllDbListeners() { for (const k in dbListeners) { try { const { path, func } = dbListeners[k]; if (path && func) { off(ref(db, path), 'value', func); } } catch (e) { console.error(`Detach error ${k}:`, e); } } dbListeners = {}; }
         async function checkSecurityRules() { try { if (!currentUser) { } else if (elements.securityWarning) { elements.securityWarning.style.display = 'none'; } } catch (error) { if (elements.securityWarning) elements.securityWarning.style.display = 'none'; } }
@@ -2420,7 +2403,7 @@ document.addEventListener('keydown', (e) => {
             goToRechargeStep(1);
         }
         function goToRechargeStep(step) { elements.rechargeStep1.style.display = (step === 1) ? 'block' : 'none'; elements.rechargeStep2.style.display = (step === 2) ? 'block' : 'none'; elements.rechargeStep3.style.display = (step === 3) ? 'block' : 'none'; }
-        function handleGoToStep2() { const amount = parseFloat(elements.rechargeAmountInput.value); if (isNaN(amount) || amount < 10 || amount > 1000) { showStatusMessage(elements.rechargeStep1Status, "Please enter an amount between ₹ 10 and ₹ 1000.", 'warning'); return; } clearStatusMessage(elements.rechargeStep1Status); currentRechargeData.amount = amount; elements.rechargeAmountConfirm.textContent = amount.toFixed(2); goToRechargeStep(2); }
+        function handleGoToStep2() { const amount = parseFloat(elements.rechargeAmountInput.value); if (!Number.isFinite(amount) || Math.round(amount * 100) !== amount * 100 || amount < 10 || amount > 1000) { showStatusMessage(elements.rechargeStep1Status, "Please enter an amount between ₹ 10 and ₹ 1000.", 'warning'); return; } clearStatusMessage(elements.rechargeStep1Status); currentRechargeData.amount = amount; elements.rechargeAmountConfirm.textContent = amount.toFixed(2); goToRechargeStep(2); }
       window.ZAPUPI_API_BASE = "https://ff-payment-backend.onrender.com";
         const PAYMENT_API_BASE = (window.ZAPUPI_API_BASE || 'https://ff-payment-backend.onrender.com').replace(/\/$/, '');
         let zapupiStatusTimer = null;
@@ -2458,15 +2441,15 @@ document.addEventListener('keydown', (e) => {
   const findUrl = (obj) => {
     if (!obj || typeof obj !== 'object') return '';
     for (const key of ['payment_url', 'pay_url', 'checkout_url', 'upi_url', 'url', 'link']) {
-      if (typeof obj[key] === 'string' && obj[key].startsWith('http')) return obj[key];
+      if (typeof obj[key] === 'string' && /^https:\/\//i.test(obj[key])) return obj[key];
     }
     for (const val of Object.values(obj)) {
-      if (typeof val === 'string' && val.startsWith('http')) return val;
+      if (typeof val === 'string' && /^https:\/\//i.test(val)) return val;
     }
     return '';
   };
 
-  const paymentUrl = findUrl(result) || findUrl(payload);
+  const paymentUrl = safeHttpsUrl(findUrl(result) || findUrl(payload));
   const orderId = (result && result.order_id) || (payload && payload.order_id) || (payload && payload.txn_id) || '';
 
   if (!response.ok || !paymentUrl) {
@@ -2481,6 +2464,7 @@ document.addEventListener('keydown', (e) => {
   }
 
   elements.zapupiPayLink.href = paymentUrl;
+  elements.zapupiPayLink.rel = 'noopener noreferrer';
   elements.zapupiPayLink.style.pointerEvents = 'auto';
   elements.zapupiPayLink.style.opacity = '1';
   elements.zapupiPayLink.textContent = 'Open Secure Payment Page';
@@ -2871,10 +2855,10 @@ document.addEventListener('keydown', (e) => {
             return `
                 <div class="notification-item">
                     ${isUnread ? '<span class="unread-indicator"></span>' : ''}
-                    ${notification.imageUrl ? `<img src="${notification.imageUrl}" class="notification-item-img" alt="Notification Image">` : ''}
+                    ${safeHttpsUrl(notification.imageUrl) ? `<img src="${escapeHTML(safeHttpsUrl(notification.imageUrl))}" class="notification-item-img" alt="Notification Image" loading="lazy" referrerpolicy="no-referrer">` : ''}
                     <div class="notification-item-content">
-                        <div class="notification-item-title">${notification.title || 'Notification'}</div>
-                        <div class="notification-item-message">${notification.message || ''}</div>
+                        <div class="notification-item-title">${escapeHTML(notification.title || 'Notification')}</div>
+                        <div class="notification-item-message">${escapeHTML(notification.message || '').replace(/\n/g, '<br>')}</div>
                         <div class="notification-item-time">${formatDate(notification.timestamp)}</div>
                     </div>
                 </div>`;
@@ -2882,9 +2866,9 @@ document.addEventListener('keydown', (e) => {
 
         async function markNotificationsAsRead() {
             if (!currentUser) return;
-            const userRef = ref(db, `users/${currentUser.uid}`);
+            const lastCheckedRef = ref(db, `users/${currentUser.uid}/lastCheckedNotifications`);
             try {
-                await update(userRef, { lastCheckedNotifications: serverTimestamp() });
+                await set(lastCheckedRef, serverTimestamp());
                 console.log("Marked notifications as read.");
                 elements.notificationBadge.style.display = 'none';
                 elements.notificationsListEl.querySelectorAll('.unread-indicator').forEach(indicator => indicator.remove());
@@ -2934,11 +2918,11 @@ document.addEventListener('keydown', (e) => {
                 sortedHistory.forEach(match => {
                     historyHtml += `
                      <div class="custom-card">
-                         <h5 class="tournament-card-title mb-2">${match.tournamentName || 'Tournament'}</h5>
+                         <h5 class="tournament-card-title mb-2">${escapeHTML(match.tournamentName || 'Tournament')}</h5>
                          <p class="small text-secondary mb-3">${formatFullDateTime(match.date)}</p>
                          <div class="d-flex justify-content-around text-center">
-                            <div><span class="text-secondary small d-block">Rank</span><strong class="h5">#${match.rank || 'N/A'}</strong></div>
-                            <div><span class="text-secondary small d-block">Kills</span><strong class="h5">${match.kills ?? 'N/A'}</strong></div>
+                            <div><span class="text-secondary small d-block">Rank</span><strong class="h5">#${escapeHTML(match.rank ?? 'N/A')}</strong></div>
+                            <div><span class="text-secondary small d-block">Kills</span><strong class="h5">${escapeHTML(match.kills ?? 'N/A')}</strong></div>
                             <div><span class="text-secondary small d-block">Winnings</span><strong class="h5 text-success">₹ ${(match.earnings || 0).toFixed(2)}</strong></div>
                          </div>
                      </div>
@@ -2948,7 +2932,7 @@ document.addEventListener('keydown', (e) => {
 
             } catch (error) {
                  console.error("Error loading match history:", error);
-                 elements.matchHistoryBodyEl.innerHTML = `<p class="text-center text-danger p-4">Could not load match history. Error: ${error.message}</p>`;
+                 elements.matchHistoryBodyEl.textContent = `Could not load match history. Error: ${String(error.message || 'Unknown error')}`;
             }
         }
 
@@ -2998,16 +2982,16 @@ document.addEventListener('keydown', (e) => {
             if (msg.replyTo) {
                  replyHtml = `
                      <div class="reply-quote-block">
-                        <span class="sender-name">${msg.replyTo.originalSenderName}</span>
-                        <p>${msg.replyTo.originalMessage}</p>
+                        <span class="sender-name">${escapeHTML(msg.replyTo.originalSenderName)}</span>
+                        <p>${escapeHTML(msg.replyTo.originalMessage).replace(/\n/g, '<br>')}</p>
                      </div>
                  `;
             }
 
             bubble.innerHTML = `
                 ${replyHtml}
-                ${!isMyMessage ? `<span class="sender-name">${msg.displayName || 'User'}</span>` : ''}
-                ${msg.message}
+                ${!isMyMessage ? `<span class="sender-name">${escapeHTML(msg.displayName || 'User')}</span>` : ''}
+                ${escapeHTML(msg.message).replace(/\n/g, '<br>')}
                 <span class="msg-time">${formatFullDateTime(msg.timestamp)}</span>
             `;
 
@@ -3071,9 +3055,9 @@ document.addEventListener('keydown', (e) => {
             }
 
             showLoader(true);
-            const userRef = ref(db, `users/${currentUser.uid}`);
+            const displayNameRef = ref(db, `users/${currentUser.uid}/displayName`);
             try {
-                await update(userRef, { displayName: newName });
+                await set(displayNameRef, newName);
                 userProfile.displayName = newName; 
                 populateUserInfo(currentUser, userProfile);
                 elements.editNameModalInstance.hide();
@@ -3092,7 +3076,7 @@ document.addEventListener('keydown', (e) => {
             showLoader(true);
             try {
                 const imageUrl = await uploadImageToImgBB(file);
-                await update(ref(db, `users/${currentUser.uid}`), { photoURL: imageUrl });
+                await set(ref(db, `users/${currentUser.uid}/photoURL`), imageUrl);
                 alert("Profile picture updated!");
             } catch (error) {
                 console.error("Profile picture upload failed:", error);
@@ -3360,15 +3344,15 @@ document.addEventListener('keydown', (e) => {
 
                     if (isAdmin && !isSettled) {
                         rowsHtml += `
-                            <div class="custom-card p-3 mb-2 settlement-player-row" data-uid="${uid}">
+                            <div class="custom-card p-3 mb-2 settlement-player-row" data-uid="${escapeHTML(uid)}">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <div>
-                                        <strong>#${idx + 1} ${pInfo.username || 'Player'}</strong>
-                                        <span class="small text-secondary ms-2">(UID: ${pInfo.gameUid || 'N/A'})</span>
+                                        <strong>#${idx + 1} ${escapeHTML(pInfo.username || 'Player')}</strong>
+                                        <span class="small text-secondary ms-2">(UID: ${escapeHTML(pInfo.gameUid || 'N/A')})</span>
                                     </div>
                                     <div class="form-check">
-                                        <input class="form-check-input settle-booyah-check" type="checkbox" id="booyah_${uid}" ${isBooyah ? 'checked' : ''}>
-                                        <label class="form-check-label text-warning fw-bold small" for="booyah_${uid}">
+                                        <input class="form-check-input settle-booyah-check" type="checkbox" id="booyah_${escapeHTML(uid)}" ${isBooyah ? 'checked' : ''}>
+                                        <label class="form-check-label text-warning fw-bold small" for="booyah_${escapeHTML(uid)}">
                                             <i class="bi bi-trophy-fill"></i> Booyah Winner
                                         </label>
                                     </div>
@@ -3393,7 +3377,7 @@ document.addEventListener('keydown', (e) => {
                             <div class="custom-card p-3 mb-2">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <strong>${pInfo.username || 'Player'}</strong>
+                                        <strong>${escapeHTML(pInfo.username || 'Player')}</strong>
                                         ${isBooyah ? '<span class="badge bg-warning text-dark ms-2"><i class="bi bi-trophy-fill"></i> BOOYAH</span>' : ''}
                                         <div class="small text-secondary">Kills: ${kills} × ₹${perKillRate} = ₹${killPrize.toFixed(2)} | Booyah: ₹${booyahPrize.toFixed(2)}</div>
                                     </div>
@@ -3439,7 +3423,7 @@ document.addEventListener('keydown', (e) => {
                 }
             } catch (err) {
                 console.error('Settlement modal load error:', err);
-                listEl.innerHTML = `<p class="text-danger text-center">Error loading settlement: ${err.message}</p>`;
+                listEl.textContent = `Error loading settlement: ${String(err.message || 'Unknown error')}`;
             }
         }
 
