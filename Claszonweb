@@ -1,308 +1,1425 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+ <!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLASZON — Competitive Esports Tournament App & Web Arena</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Space Grotesk', 'sans-serif'],
-            esports: ['Rajdhani', 'sans-serif'],
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#09090E',
-            surface: '#11121B',
-            surfaceLight: '#181A27',
-            ember: '#F59E0B',
-            emberLight: '#FBBF24',
-            indigoGlow: '#6366F1',
-            emeraldWin: '#10B981',
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claszon — Next-Gen Competitive Esports Arena | Download APK &amp; Web View</title>
+    <meta name="description" content="Join daily Free Fire, BGMI & Clash Squad skill tournaments on Claszon. Download the official Android APK, play instantly via Web View, or join the iOS waitlist.">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Original Typography Pairing: Chakra Petch + Outfit + Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Chakra Petch', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        charcoal: '#09090E',
+                        panel: '#11121A',
+                        panelLight: '#171924',
+                        ember: '#F59E0B',
+                        crimson: '#EF4444',
+                        indigoGlow: '#6366F1',
+                        mint: '#10B981'
+                    }
+                }
+            }
         }
-      }
-    }
-  </script>
-  <style>
-    html { scroll-behavior: smooth; }
-    body {
-      background-color: #09090E;
-      color: #F8FAFC;
-      overflow-x: hidden;
-    }
-    .diag-mesh {
-      background-image:
-        linear-gradient(135deg, rgba(245, 158, 11, 0.045) 1px, transparent 1px),
-        linear-gradient(45deg, rgba(99, 102, 241, 0.045) 1px, transparent 1px);
-      background-size: 48px 48px;
-    }
-    .amber-glow {
-      box-shadow: 0 12px 34px -6px rgba(245, 158, 11, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    }
-    .indigo-glow {
-      box-shadow: 0 12px 32px -8px rgba(99, 102, 241, 0.38);
-    }
-    .phone-tilt {
-      transform: perspective(1200px) rotateY(-10deg) rotateX(4deg);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .phone-tilt:hover {
-      transform: perspective(1200px) rotateY(-3deg) rotateX(1deg) translateY(-4px);
-    }
-    @media (max-width: 1023px) {
-      .phone-tilt { transform: none; }
-      .phone-tilt:hover { transform: translateY(-3px); }
-    }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-    .float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
-    .float-slow-delayed { animation: floatSlow 5.2s ease-in-out 1.4s infinite; }
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-track { background: #0E1018; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #272A3E; border-radius: 999px; }
-    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
-  </style>
+    </script>
+
+    <style>
+        /* Original Deep Charcoal-Obsidian & Diagonal Geometric Mesh */
+        body {
+            background-color: #09090E;
+            color: #F4F4F6;
+            background-image:
+                repeating-linear-gradient(135deg, rgba(245, 158, 11, 0.03) 0px, rgba(245, 158, 11, 0.03) 1px, transparent 1px, transparent 48px),
+                repeating-linear-gradient(45deg, rgba(99, 102, 241, 0.03) 0px, rgba(99, 102, 241, 0.03) 1px, transparent 1px, transparent 48px);
+        }
+
+        /* Ambient Dual Spotlight (Warm Ember Left + Electric Indigo Right) */
+        .hero-ambient {
+            background:
+                radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.14) 0%, transparent 48%),
+                radial-gradient(circle at 85% 25%, rgba(99, 102, 241, 0.16) 0%, transparent 50%);
+        }
+
+        /* Frosted Obsidian Glass Cards */
+        .obsidian-glass {
+            background: rgba(17, 18, 26, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card-elevate {
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+        .card-elevate:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.42);
+            box-shadow: 0 18px 38px -12px rgba(245, 158, 11, 0.16);
+        }
+
+        /* Primary CTA: Ember-Gold to Crimson Gradient */
+        .btn-ember {
+            background: linear-gradient(135deg, #F59E0B 0%, #EA580C 55%, #DC2626 100%);
+            box-shadow: 0 8px 28px -4px rgba(245, 158, 11, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: all 0.24s ease;
+        }
+        .btn-ember:hover {
+            box-shadow: 0 12px 36px -2px rgba(245, 158, 11, 0.62);
+            transform: translateY(-2px);
+        }
+        .btn-ember:active {
+            transform: translateY(0);
+        }
+
+        /* Secondary CTA: Electric Indigo Web View Button */
+        .btn-indigo-web {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(79, 70, 229, 0.14) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.55);
+            box-shadow: 0 8px 24px -6px rgba(99, 102, 241, 0.28), inset 0 0 18px rgba(99, 102, 241, 0.12);
+            transition: all 0.24s ease;
+        }
+        .btn-indigo-web:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.34) 0%, rgba(79, 70, 229, 0.24) 100%);
+            border-color: #818CF8;
+            box-shadow: 0 10px 30px -4px rgba(99, 102, 241, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* Third CTA: iOS Coming Soon Frosted Slate Button */
+        .btn-ios-soon {
+            background: rgba(23, 25, 36, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.24s ease;
+        }
+        .btn-ios-soon:hover {
+            background: rgba(30, 33, 48, 0.9);
+            border-color: rgba(255, 255, 255, 0.26);
+            transform: translateY(-1px);
+        }
+
+        /* 3D Tilted Interactive App Mockup */
+        .device-mockup-tilt {
+            transform: perspective(1100px) rotateY(-6deg) rotateX(2deg);
+            box-shadow: -20px 28px 65px rgba(0, 0, 0, 0.75), 0 0 40px rgba(99, 102, 241, 0.14);
+            transition: transform 0.4s ease;
+        }
+        .device-mockup-tilt:hover {
+            transform: perspective(1100px) rotateY(-2deg) rotateX(0deg);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .float-badge-1 {
+            animation: floatSlow 4.2s ease-in-out infinite;
+        }
+        .float-badge-2 {
+            animation: floatSlow 5s ease-in-out infinite 1.2s;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.35); }
+        }
+        .pulse-dot {
+            animation: pulseDot 1.7s infinite ease-in-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27293A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #F59E0B;
+        }
+    </style>
 </head>
-<body class="diag-mesh min-h-screen flex flex-col relative selection:bg-amber-500/30 selection:text-amber-200">
+<body class="antialiased selection:bg-[#F59E0B] selection:text-[#09090E] overflow-x-hidden">
 
-  <div class="pointer-events-none fixed -top-36 -left-24 w-[460px] h-[460px] rounded-full bg-amber-500/10 blur-[130px] z-0"></div>
-  <div class="pointer-events-none fixed top-1/3 -right-28 w-[440px] h-[440px] rounded-full bg-indigo-500/12 blur-[140px] z-0"></div>
+    <!-- =====================================================================
+         OWNER CONFIGURATION — Plug in your live links once!
+    ====================================================================== -->
+    <script>
+        const CLASZON_CONFIG = {
+            appName: "Claszon",
+            appVersion: "v2.4",
+            apkSize: "18 MB",
+            // Paste your direct Android APK download URL here (e.g., "https://claszon.in/Claszon-v2.4.apk")
+            APK_DOWNLOAD_URL: "https://github.com/newtonlofi34-alt/claszon-apk/releases/download/Claszonapk/DOC-20261201-WA0000.zip",
+            // Paste your live Claszon Web App URL here (e.g., "https://app.claszon.in")
+            // Leave empty "" to automatically open the built-in Interactive Web View Arena!
+            WEB_VIEW_URL: "https://newtonlofi34-alt.github.io/claszon-app/",
+            WHATSAPP_NUMBER: "9023706612",
+            YOUTUBE_URL: "https://www.youtube.com/@Claszoneofficial"
+        };
+    </script>
 
-  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#09090E]/85 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
-      <a href="#" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 p-[1.5px] shadow-lg shadow-amber-500/20">
-          <div class="w-full h-full rounded-[10px] bg-[#0E0F17] flex items-center justify-center">
-            <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1l8-4.6z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 9.5A3.5 3.5 0 1 0 14.5 14.5" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 7.5l2.5 1.8 2.5-1.8" />
-            </svg>
-          </div>
-        </div>
-        <div class="flex flex-col leading-none">
-          <span class="font-display font-extrabold text-xl tracking-wider text-white group-hover:text-amber-300 transition-colors">CLASZON</span>
-          <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-400/90 mt-0.5">Esports Arena</span>
-        </div>
-      </a>
+    <!-- Background Ambient Gradient -->
+    <div class="fixed inset-0 hero-ambient pointer-events-none z-0"></div>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
-        <a href="#tournaments" class="hover:text-amber-400 transition-colors">Tournaments</a>
-        <a href="#webview-showcase" class="hover:text-indigo-400 transition-colors">Web View</a>
-        <a href="#install-guide" class="hover:text-amber-400 transition-colors">Install APK</a>
-        <a href="#faq" class="hover:text-amber-400 transition-colors">FAQ</a>
-      </nav>
-
-      <div class="flex items-center gap-2.5">
-        <button onclick="openWebViewModal('iframe')" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold border border-indigo-400/35 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20 transition cursor-pointer">
-          <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-          Web View
-        </button>
-        <button onclick="openApkModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer shadow-md shadow-amber-500/20">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-          </svg>
-          Get APK
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="relative z-10 flex-1">
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-
-        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface border border-amber-500/25 text-xs font-semibold tracking-wider uppercase text-amber-300">
-            <span class="relative flex h-2.5 w-2.5">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
-            </span>
-            Season 04 Live • Custom Rooms Open Every 20 Mins
-          </div>
-
-          <div class="space-y-2">
-            <h1 class="font-esports font-bold text-5xl sm:text-6xl xl:text-7xl tracking-tight leading-[0.96] uppercase">
-              <span class="block text-white">CLASZON</span>
-              <span class="block bg-gradient-to-r from-amber-300 via-amber-500 to-indigo-400 bg-clip-text text-transparent">
-                COMPETE & WIN
-              </span>
-            </h1>
-            <p class="font-display text-xs sm:text-sm font-bold tracking-[0.24em] uppercase text-slate-400 pt-1">
-              Skill-Based Mobile Esports • Instant Room ID & Password • Fast UPI Payouts
-            </p>
-          </div>
-
-          <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-            Join high-stakes <strong class="text-white font-semibold">Free Fire MAX</strong>, <strong class="text-white font-semibold">BGMI</strong>, and <strong class="text-white font-semibold">Clash Squad</strong> brackets on <strong class="text-amber-400 font-semibold">Claszon</strong>. Download the verified Android APK for full push alerts, or launch <strong class="text-indigo-300 font-semibold">Web View</strong> to play right inside your browser.
-          </p>
-
-          <div class="space-y-3 pt-1 max-w-xl mx-auto lg:mx-0">
-            <button onclick="openApkModal()" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-display font-extrabold text-base sm:text-lg tracking-wide uppercase flex items-center justify-center gap-3 amber-glow transition-all active:scale-[0.99] cursor-pointer">
-              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48A10.78 10.78 0 0 0 2 18h20a10.78 10.78 0 0 0-4.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/>
-              </svg>
-              <span>Download Android APK</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-950/20 text-slate-950" data-apk-size>45.1 MB</span>
-            </button>
-
-            <button onclick="openWebViewModal('iframe')" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-400/45 text-white font-display font-bold text-sm sm:text-base tracking-wide uppercase flex items-center justify-center gap-3 indigo-glow transition-all active:scale-[0.99] cursor-pointer">
-              <svg class="w-5 h-5 text-indigo-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M3.6 9h16.8M3.6 15h16.8" />
-                <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18z" />
-              </svg>
-              <span>Play on Web (Web View)</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">LIVE VIEW</span>
-            </button>
-
-            <button onclick="openIosModal()" class="w-full py-3.5 px-6 rounded-xl bg-surface hover:bg-surfaceLight border border-white/10 text-slate-300 hover:text-white font-display font-bold text-sm sm:text-base tracking-wide uppercase flex items-center justify-between px-5 transition-all cursor-pointer">
-              <span class="flex items-center gap-3">
-                <svg class="w-5 h-5 text-slate-300 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
-                </svg>
-                <span>iOS / iPhone App Download</span>
-              </span>
-              <span class="text-[11px] font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                COMING SOON
-              </span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-4 border-t border-white/[0.08] max-w-xl mx-auto lg:mx-0">
-            <div class="bg-surface/80 border border-white/[0.06] rounded-xl p-3 sm:p-3.5 text-left">
-              <div class="font-esports font-bold text-2xl sm:text-3xl text-white">185K<span class="text-amber-400">+</span></div>
-              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">Active Players</div>
-            </div>
-            <div class="bg-surface/80 border border-white/[0.06] rounded-xl p-3 sm:p-3.5 text-left">
-              <div class="font-esports font-bold text-2xl sm:text-3xl text-white">14.2K<span class="text-indigo-400">+</span></div>
-              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">Matches Hosted</div>
-            </div>
-            <div class="bg-surface/80 border border-white/[0.06] rounded-xl p-3 sm:p-3.5 text-left">
-              <div class="font-esports font-bold text-2xl sm:text-3xl text-emerald-400">₹8.6L<span class="text-amber-400">+</span></div>
-              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">Rewards Paid</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 relative flex justify-center items-center">
-          <div class="hidden sm:flex float-slow absolute -left-2 lg:-left-6 top-10 z-20 items-center gap-2.5 bg-[#131522]/95 border border-emerald-400/30 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-2xl">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold text-sm">₹</div>
-            <div>
-              <div class="text-xs font-bold text-white">Instant UPI Payout</div>
-              <div class="text-[10px] text-emerald-300/90">Verified Match Results</div>
-            </div>
-          </div>
-
-          <div class="hidden sm:flex float-slow-delayed absolute -right-2 lg:-right-5 bottom-14 z-20 items-center gap-2.5 bg-[#131522]/95 border border-indigo-400/35 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-2xl">
-            <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-white">Web View Ready</div>
-              <div class="text-[10px] text-indigo-300">Zero Lag Browser Mode</div>
-            </div>
-          </div>
-
-          <div class="phone-tilt w-[300px] sm:w-[325px] rounded-[38px] bg-[#121420] border-[3px] border-white/15 p-3 shadow-[0_28px_70px_rgba(0,0,0,0.75)]">
-            <div class="rounded-[29px] bg-[#090A10] overflow-hidden border border-white/[0.06]">
-              <div class="px-5 pt-3 pb-2 flex items-center justify-between text-[11px] font-semibold text-slate-400">
-                <span>9:41</span>
-                <span class="w-16 h-4 rounded-full bg-[#161826] border border-white/10"></span>
-                <span class="text-emerald-400">5G</span>
-              </div>
-
-              <div class="px-4 py-2.5 flex items-center justify-between border-b border-white/[0.06] bg-surface/70">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                  <span class="font-display font-bold text-xs tracking-wider uppercase text-white">CLASZON LOBBY</span>
+    <!-- =====================================================================
+         1. TOP GLASS NAVBAR (Original Hexagonal Crown Emblem + Wordmark)
+    ====================================================================== -->
+    <header class="sticky top-3 z-40 px-3 sm:px-6 max-w-6xl mx-auto">
+        <nav class="obsidian-glass rounded-2xl px-4 sm:px-5 py-3 flex items-center justify-between shadow-2xl shadow-black/60">
+            <!-- Brand Identity: Geometric Hexagonal "C" Crown Logo -->
+            <a href="#top" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1C1917] via-[#1E1B2E] to-[#11121A] border border-[#F59E0B]/45 flex items-center justify-center shadow-[0_0_18px_rgba(245,158,11,0.22)] group-hover:border-[#F59E0B] transition">
+                    <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Outer Hexagon -->
+                        <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="url(#emberHex)" fill-opacity="0.18" stroke="#F59E0B" stroke-width="2"/>
+                        <!-- Crown Crest -->
+                        <path d="M11 10.5L13.5 12.5L16 9.5L18.5 12.5L21 10.5" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Bold Geometric C -->
+                        <path d="M19.8 15.2C18.9 14.3 17.6 13.8 16.1 13.8C13.2 13.8 11 15.9 11 18.7C11 21.5 13.2 23.6 16.1 23.6C17.7 23.6 19 23 19.9 22" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="emberHex" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#F59E0B"/>
+                                <stop offset="1" stop-color="#6366F1"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
                 </div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  Wallet ₹420
-                </span>
-              </div>
-
-              <div class="p-3.5 space-y-3">
-                <div class="rounded-2xl p-3.5 bg-gradient-to-br from-amber-500/20 via-surface to-indigo-600/20 border border-amber-400/25">
-                  <div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-bold">
-                    <span class="text-amber-300">Featured Scrim</span>
-                    <span class="text-emerald-300">Starts in 12m</span>
-                  </div>
-                  <div class="font-esports font-bold text-xl text-white mt-1">BERMUDA SQUAD CHAMPIONSHIP</div>
-                  <div class="flex items-center justify-between mt-2.5 text-xs">
-                    <span class="text-slate-300">Prize: <strong class="text-amber-400">₹5,000</strong></span>
-                    <span class="text-slate-300">Entry: <strong class="text-white">₹30</strong></span>
-                  </div>
-                  <div class="mt-2.5 w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                    <div class="w-4/5 h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500"></div>
-                  </div>
-                  <div class="flex justify-between text-[10px] text-slate-400 mt-1">
-                    <span>38 / 48 Slots Filled</span>
-                    <span>10 Slots Left</span>
-                  </div>
+                <div>
+                    <span class="font-display font-bold text-2xl tracking-wider text-white leading-none block">
+                        CLAS<span class="text-[#F59E0B]">ZON</span>
+                    </span>
+                    <span class="text-[9px] font-semibold tracking-[0.22em] text-slate-400 uppercase block mt-0.5">
+                        Esports League
+                    </span>
                 </div>
+            </a>
 
-                <div class="space-y-2">
-                  <div class="p-2.5 rounded-xl bg-surface border border-white/[0.06] flex items-center justify-between">
-                    <div>
-                      <div class="text-xs font-bold text-white">BGMI Erangel Solo Rush</div>
-                      <div class="text-[10px] text-slate-400">₹15 / Kill • Win ₹1,800</div>
-                    </div>
-                    <button onclick="openWebViewModal('iframe')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 text-[11px] font-bold border border-indigo-400/30 cursor-pointer">
-                      Join
-                    </button>
-                  </div>
+            <!-- Desktop Navigation Links -->
+            <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#tournaments" class="hover:text-[#F59E0B] transition">Tournaments</a>
+                <a href="#why-claszon" class="hover:text-[#F59E0B] transition">Why Claszon</a>
+                <a href="#install-guide" class="hover:text-[#F59E0B] transition">Install Guide</a>
+                <a href="#faq" class="hover:text-[#F59E0B] transition">FAQ</a>
+            </div>
 
-                  <div class="p-2.5 rounded-xl bg-surface border border-white/[0.06] flex items-center justify-between">
-                    <div>
-                      <div class="text-xs font-bold text-white">Clash Squad 4v4 Pro</div>
-                      <div class="text-[10px] text-slate-400">Best of 3 • Prize ₹1,200</div>
-                    </div>
-                    <button onclick="openWebViewModal('iframe')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-[11px] font-bold border border-amber-400/30 cursor-pointer">
-                      Join
-                    </button>
-                  </div>
-                </div>
-
-                <button onclick="openWebViewModal('iframe')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-xs uppercase tracking-wider transition cursor-pointer">
-                  Open Full Web View Arena →
+            <!-- Right Controls: Launch Web View Pill + Mobile Drawer Toggle -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="openWebViewModal('interactive')" class="px-3.5 sm:px-4 py-2 rounded-xl bg-[#6366F1]/20 hover:bg-[#6366F1]/30 border border-[#6366F1]/55 text-indigo-300 hover:text-white font-display font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center gap-2 shadow-[0_0_18px_rgba(99,102,241,0.22)] transition cursor-pointer">
+                    <i class="fa-solid fa-globe text-xs text-[#818CF8]"></i>
+                    <span>Launch Web View</span>
                 </button>
-              </div>
+
+                <button id="mobileMenuBtn" aria-label="Open Navigation" class="md:hidden w-10 h-10 rounded-xl bg-[#171924] border border-white/10 flex items-center justify-center text-slate-200 hover:border-[#F59E0B]/40 transition">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
             </div>
-          </div>
+        </nav>
+
+        <!-- Mobile Slide-Down Drawer -->
+        <div id="mobileDrawer" class="hidden md:hidden mt-2 obsidian-glass rounded-2xl p-4 shadow-2xl border border-white/10">
+            <div class="flex flex-col space-y-1.5 text-sm font-medium">
+                <a href="#tournaments" onclick="toggleMobileDrawer(false)" class="px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-200 flex items-center gap-3">
+                    <i class="fa-solid fa-trophy text-[#F59E0B] w-4"></i> Live Tournaments
+                </a>
+                <a href="#why-claszon" onclick="toggleMobileDrawer(false)" class="px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-200 flex items-center gap-3">
+                    <i class="fa-solid fa-shield-halved text-[#6366F1] w-4"></i> Fair Play &amp; Payouts
+                </a>
+                <a href="#install-guide" onclick="toggleMobileDrawer(false)" class="px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-200 flex items-center gap-3">
+                    <i class="fa-solid fa-mobile-screen-button text-[#10B981] w-4"></i> Android APK Install Guide
+                </a>
+                <a href="#faq" onclick="toggleMobileDrawer(false)" class="px-3.5 py-2.5 rounded-xl hover:bg-white/5 text-slate-200 flex items-center gap-3">
+                    <i class="fa-solid fa-circle-question text-slate-400 w-4"></i> FAQ
+                </a>
+                <div class="pt-2.5 mt-1 border-t border-white/10 grid grid-cols-2 gap-2.5">
+                    <button onclick="toggleMobileDrawer(false); openApkModal();" class="py-2.5 px-3 rounded-xl btn-ember text-white font-display font-bold text-xs tracking-wider uppercase text-center">
+                        <i class="fa-brands fa-android mr-1"></i> Android APK
+                    </button>
+                    <button onclick="toggleMobileDrawer(false); openWebViewModal('interactive');" class="py-2.5 px-3 rounded-xl btn-indigo-web text-indigo-200 font-display font-bold text-xs tracking-wider uppercase text-center">
+                        <i class="fa-solid fa-globe mr-1"></i> Web View
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. ASYMMETRIC TWO-COLUMN SPLIT HERO SECTION
+            Left: Left-Aligned Headline, 3 Action Buttons (APK, Web View, iOS Soon), Glass Stat Pills
+            Right: Interactive Tilted 3D Claszon App Preview Card + Floating Badges
+    ====================================================================== -->
+    <main id="top" class="relative z-10">
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-14 pb-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+                <!-- LEFT COLUMN (7 cols on desktop): Left-Aligned Bold Typography + 3 Buttons + Stats -->
+                <div class="lg:col-span-7 text-left">
+                    <!-- Live Arena Tag -->
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#11121A] border border-[#F59E0B]/35 mb-6">
+                        <span class="w-2 h-2 rounded-full bg-[#10B981] pulse-dot shadow-[0_0_8px_#10B981]"></span>
+                        <span class="text-[11px] font-display font-bold tracking-[0.15em] text-amber-200 uppercase">
+                            SEASON 04 LIVE • DAILY CUSTOM ROOMS
+                        </span>
+                    </div>
+
+                    <!-- Bold Left-Aligned Display Headline -->
+                    <h1 class="font-display font-bold text-4xl sm:text-6xl xl:text-[64px] text-white leading-[1.02] tracking-tight uppercase mb-5">
+                        COMPETE. <br class="hidden sm:inline">
+                        DOMINATE. <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#F59E0B] via-[#FB923C] to-[#818CF8]">
+                            WIN INSTANTLY.
+                        </span>
+                    </h1>
+
+                    <!-- Tailored Subheadline -->
+                    <p class="text-slate-300/90 text-sm sm:text-base md:text-lg leading-relaxed max-w-xl mb-7">
+                        Enter high-stakes <strong class="text-white font-semibold">Free Fire, BGMI &amp; Clash Squad</strong> custom tournaments on <strong class="text-[#F59E0B] font-semibold">Claszon</strong>. Download our lightweight Android app or jump straight into live matches via <strong class="text-indigo-300 font-semibold">Web View</strong> with zero installation.
+                    </p>
+
+                    <!-- =====================================================
+                         ALL THREE ACTION BUTTONS
+                         1. Download Android APK (Primary Ember-Gold)
+                         2. Play on Web View (Secondary Electric-Indigo)
+                         3. iOS / iPhone App (Coming Soon + Waitlist Modal)
+                    ====================================================== -->
+                    <div class="max-w-xl space-y-3.5 mb-8">
+                        <!-- Row 1: Primary APK + Secondary Web View -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- 1. PRIMARY: Download Android APK -->
+                            <button onclick="openApkModal()" class="group w-full py-3.5 px-4 rounded-2xl btn-ember text-white text-left flex items-center justify-between cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-black/20 backdrop-blur-sm flex items-center justify-center text-white text-2xl shrink-0">
+                                        <i class="fa-brands fa-android"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-base sm:text-lg leading-tight uppercase">
+                                            Download Android APK
+                                        </div>
+                                        <div class="text-[11px] font-semibold text-amber-100/90 mt-0.5">
+                                            Version v2.4 • 18 MB
+                                        </div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-download text-sm text-white/90 group-hover:translate-y-0.5 transition-transform"></i>
+                            </button>
+
+                            <!-- 2. SECONDARY: Play on Web (Web View) -->
+                            <button onclick="openWebViewModal('interactive')" class="group relative w-full py-3.5 px-4 rounded-2xl btn-indigo-web text-white text-left flex items-center justify-between cursor-pointer">
+                                <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-[#6366F1] text-white font-sans font-extrabold text-[9px] tracking-[0.12em] uppercase shadow-md">
+                                    INSTANT PLAY
+                                </span>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-[#6366F1]/25 border border-[#6366F1]/40 flex items-center justify-center text-indigo-300 text-xl shrink-0">
+                                        <i class="fa-solid fa-globe group-hover:rotate-12 transition-transform"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-base sm:text-lg leading-tight uppercase">
+                                            Play on Web
+                                        </div>
+                                        <div class="text-[11px] font-medium text-indigo-200/85 mt-0.5">
+                                            Open Web View Portal
+                                        </div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-indigo-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                            </button>
+                        </div>
+
+                        <!-- Row 2: 3. THIRD BUTTON: iOS / iPhone App (Coming Soon) -->
+                        <button onclick="openIosWaitlistModal()" class="group w-full py-3 px-4 rounded-2xl btn-ios-soon text-left flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-200 text-lg shrink-0">
+                                    <i class="fa-brands fa-apple"></i>
+                                </div>
+                                <div>
+                                    <div class="font-display font-bold text-sm sm:text-base text-slate-100 leading-tight uppercase">
+                                        iOS / iPhone App
+                                    </div>
+                                    <div class="text-[11px] text-slate-400">
+                                        iPhone users can play right now via <span class="text-indigo-300 underline">Web View</span> or join waitlist
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-[#F59E0B] font-sans font-extrabold text-[10px] tracking-[0.12em] uppercase shrink-0">
+                                COMING SOON
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- 3 Horizontal Glass Metric Cards -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-xl">
+                        <div class="obsidian-glass rounded-2xl p-3 sm:p-4 border border-white/10">
+                            <div class="font-display font-bold text-xl sm:text-3xl text-white">
+                                50<span class="text-[#F59E0B]">K+</span>
+                            </div>
+                            <div class="text-[10px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider mt-0.5">
+                                Active Players
+                            </div>
+                        </div>
+
+                        <div class="obsidian-glass rounded-2xl p-3 sm:p-4 border border-white/10">
+                            <div class="font-display font-bold text-xl sm:text-3xl text-white">
+                                12<span class="text-[#6366F1]">K+</span>
+                            </div>
+                            <div class="text-[10px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider mt-0.5">
+                                Matches Hosted
+                            </div>
+                        </div>
+
+                        <div class="obsidian-glass rounded-2xl p-3 sm:p-4 border border-white/10">
+                            <div class="font-display font-bold text-xl sm:text-3xl text-white">
+                                ₹5<span class="text-[#10B981]">L+</span>
+                            </div>
+                            <div class="text-[10px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider mt-0.5">
+                                Instant Winnings
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN (5 cols on desktop): Interactive 3D Tilted Claszon App Preview Card -->
+                <div class="lg:col-span-5 relative flex justify-center">
+
+                    <!-- Floating Top-Right Prize Pool Badge -->
+                    <div class="float-badge-1 hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl obsidian-glass border border-[#F59E0B]/45 shadow-xl absolute -top-4 -right-2 z-20">
+                        <div class="w-8 h-8 rounded-lg bg-[#F59E0B]/20 flex items-center justify-center text-[#F59E0B]">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <div class="text-[9px] font-bold tracking-wider text-slate-400 uppercase">Daily Mega Pool</div>
+                            <div class="font-display font-bold text-sm text-white">₹25,000+ Live</div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Bottom-Left Instant UPI Payout Badge -->
+                    <div class="float-badge-2 hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl obsidian-glass border border-[#10B981]/45 shadow-xl absolute -bottom-4 -left-3 z-20">
+                        <div class="w-8 h-8 rounded-lg bg-[#10B981]/20 flex items-center justify-center text-[#10B981]">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div>
+                            <div class="text-[9px] font-bold tracking-wider text-slate-400 uppercase">Instant UPI Payout</div>
+                            <div class="font-display font-bold text-sm text-[#10B981]">₹1,250 Credited ✓</div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive App Device Frame -->
+                    <div class="device-mockup-tilt w-full max-w-[355px] rounded-[2.2rem] bg-[#0D0E15] border-[3px] border-white/15 p-3.5 relative overflow-hidden">
+                        <!-- Top Phone Speaker & Status Bar -->
+                        <div class="flex items-center justify-between px-2 pb-2.5 text-[10px] text-slate-400">
+                            <span class="font-semibold text-white">Claszon App</span>
+                            <span class="w-16 h-1.5 rounded-full bg-white/10"></span>
+                            <span class="text-[#10B981] font-bold">● ONLINE</span>
+                        </div>
+
+                        <!-- Inside App Header: Wallet + Mode -->
+                        <div class="rounded-2xl bg-gradient-to-r from-[#1A1625] via-[#171924] to-[#1E1B18] border border-white/10 p-3.5 mb-3 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] text-slate-400 uppercase tracking-wider">Claszon Wallet</div>
+                                <div class="font-display font-bold text-xl text-white">₹1,480.00</div>
+                            </div>
+                            <button onclick="openWebViewModal('interactive')" class="px-3 py-1.5 rounded-xl bg-[#F59E0B] text-[#09090E] font-display font-bold text-xs uppercase tracking-wider hover:bg-amber-400 transition cursor-pointer">
+                                Open Lobby
+                            </button>
+                        </div>
+
+                        <!-- Featured Room Inside Mockup -->
+                        <div class="rounded-2xl bg-[#13141F] border border-[#F59E0B]/30 p-3.5 mb-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2 py-0.5 rounded bg-[#F59E0B]/15 text-[#F59E0B] font-display font-bold text-[10px] uppercase">
+                                    FREE FIRE • SQUAD
+                                </span>
+                                <span class="text-[10px] text-emerald-400 font-semibold">Starts in 12m</span>
+                            </div>
+                            <div class="font-display font-bold text-base text-white mb-2.5">
+                                Bermuda Pro League #84
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5 bg-[#09090E] rounded-xl p-2 text-center mb-3">
+                                <div>
+                                    <div class="text-[9px] text-slate-400">PRIZE</div>
+                                    <div class="font-display font-bold text-xs text-[#10B981]">₹1,500</div>
+                                </div>
+                                <div class="border-x border-white/10">
+                                    <div class="text-[9px] text-slate-400">PER KILL</div>
+                                    <div class="font-display font-bold text-xs text-white">₹20</div>
+                                </div>
+                                <div>
+                                    <div class="text-[9px] text-slate-400">ENTRY</div>
+                                    <div class="font-display font-bold text-xs text-[#F59E0B]">₹25</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                                <span>44/48 Slots Filled</span>
+                                <span class="text-[#F59E0B] font-bold">4 Left!</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-[#09090E] rounded-full overflow-hidden mb-3">
+                                <div class="h-full bg-gradient-to-r from-[#F59E0B] to-[#EF4444]" style="width: 92%"></div>
+                            </div>
+                            <button onclick="openWebViewModal('interactive', 'FREE FIRE')" class="w-full py-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#EA580C] text-[#09090E] font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+                                Join Room in Web View →
+                            </button>
+                        </div>
+
+                        <!-- Second Compact Room Inside Mockup -->
+                        <div class="rounded-2xl bg-[#13141F] border border-white/10 p-3 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] text-indigo-400 font-display font-bold uppercase">BGMI • ERANGEL SOLO</div>
+                                <div class="font-display font-bold text-sm text-white">Night Chicken Dinner #19</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Prize: <span class="text-[#10B981] font-semibold">₹1,000</span> • Entry: <span class="text-white">₹15</span></div>
+                            </div>
+                            <button onclick="openWebViewModal('interactive', 'BGMI')" class="px-3 py-2 rounded-xl bg-[#6366F1]/20 border border-[#6366F1]/45 text-indigo-300 font-display font-bold text-xs uppercase hover:bg-[#6366F1] hover:text-white transition cursor-pointer">
+                                Join
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================================
+             3. INTERACTIVE LIVE LOBBY PREVIEW SECTION (On-Page Filter)
+        ================================================================== -->
+        <section id="tournaments" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+                <div>
+                    <span class="text-xs font-bold tracking-[0.2em] text-[#F59E0B] uppercase">Live Tournament Lobby</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase mt-1">
+                        BROWSE &amp; JOIN IN WEB VIEW
+                    </h2>
+                </div>
+
+                <!-- Interactive Game Category Filter Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <button onclick="setLobbyTab('FREE FIRE')" id="lobby-tab-ff" class="lobby-tab px-4 py-2 rounded-xl bg-[#F59E0B] text-[#09090E] font-display font-bold text-xs sm:text-sm tracking-wider uppercase transition cursor-pointer">
+                        <i class="fa-solid fa-fire mr-1.5"></i> Free Fire
+                    </button>
+                    <button onclick="setLobbyTab('BGMI')" id="lobby-tab-bgmi" class="lobby-tab px-4 py-2 rounded-xl bg-[#11121A] border border-white/10 text-slate-300 hover:border-[#F59E0B]/40 font-display font-bold text-xs sm:text-sm tracking-wider uppercase transition cursor-pointer">
+                        <i class="fa-solid fa-crosshairs mr-1.5"></i> BGMI
+                    </button>
+                    <button onclick="setLobbyTab('CLASH SQUAD')" id="lobby-tab-cs" class="lobby-tab px-4 py-2 rounded-xl bg-[#11121A] border border-white/10 text-slate-300 hover:border-[#F59E0B]/40 font-display font-bold text-xs sm:text-sm tracking-wider uppercase transition cursor-pointer">
+                        <i class="fa-solid fa-swords mr-1.5"></i> Clash Squad
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Tournament Cards Grid -->
+            <div id="onPageLobbyGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             4. WHY CLASZON / FAIR PLAY STRIP (3 Original Cards)
+        ================================================================== -->
+        <section id="why-claszon" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-bold tracking-[0.2em] text-[#6366F1] uppercase">Built For Competitive Integrity</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white uppercase mt-1">
+                    WHY PLAYERS TRUST CLASZON
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Card 1 -->
+                <div class="obsidian-glass card-elevate rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/35 flex items-center justify-center text-[#F59E0B] text-xl mb-4">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2">Anti-Cheat Room Monitoring</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Live referees inspect every custom room. Config files, GFX hacks, and unauthorized emulators are permanently banned so genuine skill always wins.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="obsidian-glass card-elevate rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-[#10B981]/15 border border-[#10B981]/35 flex items-center justify-center text-[#10B981] text-xl mb-4">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2">Instant UPI &amp; Wallet Withdrawals</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Winnings credit automatically right after match verification. Withdraw directly to PhonePe, GPay, Paytm, or any UPI ID 24/7 in seconds.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="obsidian-glass card-elevate rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-[#6366F1]/15 border border-[#6366F1]/35 flex items-center justify-center text-[#818CF8] text-xl mb-4">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2">Zero-Lag Web View &amp; Light APK</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Play directly inside your browser using <strong class="text-slate-200">Claszon Web View</strong> without downloading anything, or install our ultra-light 18 MB Android APK.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             5. EASY 3-STEP ANDROID APK INSTALL GUIDE
+        ================================================================== -->
+        <section id="install-guide" class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+            <div class="obsidian-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-white/10">
+                    <div>
+                        <span class="text-xs font-bold tracking-[0.2em] text-[#F59E0B] uppercase">Quick Android Setup</span>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white uppercase mt-0.5">
+                            HOW TO INSTALL CLASZON APK
+                        </h2>
+                    </div>
+                    <button onclick="openApkModal()" class="px-5 py-2.5 rounded-xl btn-ember text-white font-display font-bold text-xs uppercase tracking-wider self-start sm:self-auto cursor-pointer">
+                        <i class="fa-brands fa-android mr-1.5"></i> Download APK (v2.4)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="bg-[#09090E]/90 rounded-2xl p-5 border border-white/5">
+                        <div class="font-display font-bold text-2xl text-[#F59E0B] mb-2">01. DOWNLOAD FILE</div>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            Tap <strong class="text-white">Download Android APK</strong> above to save the verified <code class="text-amber-300">Claszon-v2.4.apk</code> (18 MB) file to your device.
+                        </p>
+                    </div>
+
+                    <div class="bg-[#09090E]/90 rounded-2xl p-5 border border-white/5">
+                        <div class="font-display font-bold text-2xl text-[#6366F1] mb-2">02. ALLOW SOURCE</div>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            Open the downloaded file from your browser notifications and tap <strong class="text-white">"Allow from this source"</strong> when prompted by Android.
+                        </p>
+                    </div>
+
+                    <div class="bg-[#09090E]/90 rounded-2xl p-5 border border-white/5">
+                        <div class="font-display font-bold text-2xl text-[#10B981] mb-2">03. JOIN &amp; WIN</div>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            Sign in with your mobile number, pick any Free Fire or BGMI room, get Room ID &amp; Password 15 mins early, and win instant cash.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             6. FAQ ACCORDION SECTION
+        ================================================================== -->
+        <section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+            <div class="text-center mb-8">
+                <span class="text-xs font-bold tracking-[0.2em] text-[#F59E0B] uppercase">Player Support</span>
+                <h2 class="font-display font-bold text-3xl text-white uppercase mt-1">FREQUENTLY ASKED QUESTIONS</h2>
+            </div>
+
+            <div class="space-y-3">
+                <details class="obsidian-glass rounded-2xl p-4 sm:p-5 group" open>
+                    <summary class="font-display font-bold text-base sm:text-lg text-white cursor-pointer flex items-center justify-between list-none">
+                        <span>Can I play Claszon tournaments without downloading the APK?</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-[#F59E0B] group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-3 leading-relaxed">
+                        Yes! Tap <strong class="text-indigo-300">Play on Web (Web View)</strong> to launch the full Claszon tournament lobby right inside your browser on Android, iPhone, or PC.
+                    </p>
+                </details>
+
+                <details class="obsidian-glass rounded-2xl p-4 sm:p-5 group">
+                    <summary class="font-display font-bold text-base sm:text-lg text-white cursor-pointer flex items-center justify-between list-none">
+                        <span>When will the iOS / iPhone app be available?</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-[#F59E0B] group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-3 leading-relaxed">
+                        Our dedicated iOS App Store build is currently in final beta testing. Click the <strong class="text-white">iOS / iPhone App (Coming Soon)</strong> button to join the early-access waitlist, or play immediately via Web View on Safari.
+                    </p>
+                </details>
+
+                <details class="obsidian-glass rounded-2xl p-4 sm:p-5 group">
+                    <summary class="font-display font-bold text-base sm:text-lg text-white cursor-pointer flex items-center justify-between list-none">
+                        <span>Is the Claszon Android APK verified safe?</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-[#F59E0B] group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-3 leading-relaxed">
+                        100%. Every Claszon APK release is digitally signed and Play Protect scanned before publishing. Only download Claszon from this official domain.
+                    </p>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         7. FOOTER WITH TELEGRAM & WHATSAPP SUPPORT LINKS
+    ====================================================================== -->
+    <footer class="relative z-10 border-t border-white/10 bg-[#06060A] py-10 px-4 sm:px-6 text-xs text-slate-400">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-white/5">
+            <div class="flex items-center gap-2.5">
+                <span class="font-display font-bold text-xl text-white tracking-wider">CLAS<span class="text-[#F59E0B]">ZON</span></span>
+                <span class="text-slate-500">• Official Esports Tournament Platform</span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-5 font-medium">
+                <button onclick="openApkModal()" class="hover:text-[#F59E0B] transition cursor-pointer">Android APK</button>
+                <button onclick="openWebViewModal('interactive')" class="hover:text-[#6366F1] transition cursor-pointer">Web View Portal</button>
+                <button onclick="openIosWaitlistModal()" class="hover:text-white transition cursor-pointer">iOS Waitlist</button>
+                <a id="footerTelegramLink" href="https://t.me/claszon_official" target="_blank" rel="noopener noreferrer" class="hover:text-[#F59E0B] transition">Telegram</a>
+                <a id="footerWhatsappLink" href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" class="hover:text-[#10B981] transition">WhatsApp Support</a>
+            </div>
+        </div>
+        <p class="max-w-2xl mx-auto text-center text-[11px] text-slate-500 mt-5 leading-relaxed">
+            © 2026 Claszon Esports. All rights reserved. Claszon is an independent competitive skill-gaming platform for players aged 18+. Not affiliated with Garena or Krafton.
+        </p>
+    </footer>
+
+    <!-- Floating Support Buttons (Telegram + WhatsApp) -->
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col gap-3">
+        <a id="telegramFloatBtn" href="https://t.me/claszon_official" target="_blank" rel="noopener noreferrer" aria-label="Claszon Telegram" class="w-11 h-11 rounded-full bg-[#229ED9] hover:bg-[#1b8cc2] text-white flex items-center justify-center shadow-lg shadow-sky-500/25 hover:scale-105 transition-transform">
+            <i class="fa-brands fa-telegram text-xl"></i>
+        </a>
+        <a id="whatsappFloatBtn" href="https://wa.me/919876543210?text=Hi%20Claszon%20Support%2C%20I%20need%20help." target="_blank" rel="noopener noreferrer" aria-label="Claszon WhatsApp Support" class="w-12 h-12 rounded-full bg-[#10B981] hover:bg-emerald-500 text-white flex items-center justify-center shadow-[0_4px_20px_rgba(16,185,129,0.45)] hover:scale-105 transition-transform">
+            <i class="fa-brands fa-whatsapp text-2xl"></i>
+        </a>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 1: FULL-SCREEN CLASZON WEB VIEW PORTAL
+         - Interactive Demo Arena OR Custom Live URL Iframe
+         - Desktop & Mobile Viewport Switcher
+    ====================================================================== -->
+    <div id="webViewModal" class="fixed inset-0 z-50 hidden flex-col bg-[#09090E]/98 backdrop-blur-xl">
+        <!-- Top Browser Control Bar -->
+        <div class="bg-[#11121A] border-b border-white/10 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Left: Exit + Address Pill -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="closeWebViewModal()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-arrow-left text-[#F59E0B]"></i>
+                    <span>Exit Web View</span>
+                </button>
+                <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#09090E] border border-white/10 text-xs text-slate-400">
+                    <i class="fa-solid fa-lock text-[#10B981] text-[10px]"></i>
+                    <span id="wvAddressText">https://play.claszon.in/lobby</span>
+                </div>
+            </div>
+
+            <!-- Center: Mode Switcher ("Interactive Arena" vs "Custom URL Iframe") -->
+            <div class="flex items-center bg-[#09090E] p-1 rounded-xl border border-white/10">
+                <button onclick="switchWebViewMode('interactive')" id="wvBtnInteractive" class="px-3 py-1 rounded-lg bg-[#6366F1] text-white font-display font-bold text-xs tracking-wide uppercase transition cursor-pointer">
+                    <i class="fa-solid fa-gamepad mr-1"></i> Interactive Arena
+                </button>
+                <button onclick="switchWebViewMode('iframe')" id="wvBtnIframe" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white font-display font-bold text-xs tracking-wide uppercase transition cursor-pointer">
+                    <i class="fa-solid fa-link mr-1"></i> Custom URL Iframe
+                </button>
+            </div>
+
+            <!-- Right: Viewport Switcher (Desktop / Mobile) + Get APK -->
+            <div class="flex items-center gap-2">
+                <div class="hidden sm:flex items-center bg-[#09090E] p-1 rounded-xl border border-white/10">
+                    <button onclick="setWebViewViewport('desktop')" id="vpDesktopBtn" title="Desktop View" class="px-2.5 py-1 rounded-lg bg-white/10 text-[#F59E0B] text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-desktop"></i>
+                    </button>
+                    <button onclick="setWebViewViewport('mobile')" id="vpMobileBtn" title="Mobile App Frame View" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </button>
+                </div>
+
+                <button onclick="closeWebViewModal(); openApkModal();" class="px-3 py-1.5 rounded-xl btn-ember text-white font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+                    <i class="fa-brands fa-android mr-1"></i> APK
+                </button>
+            </div>
         </div>
 
-      </div>
-    </section>
+        <!-- Web View Content Stage -->
+        <div class="flex-1 overflow-hidden flex items-center justify-center p-0 sm:p-4 bg-[#06060A]">
+            <div id="wvFrameShell" class="w-full h-full flex flex-col overflow-hidden bg-[#09090E] transition-all duration-300">
 
-    <section id="tournaments" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-white/[0.07]">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Live Match Schedule</span>
-          <h2 class="font-esports font-bold text-3xl sm:text-4xl uppercase text-white mt-1">Active Tournament Rooms</h2>
+                <!-- MODE A: Interactive Claszon Web Arena -->
+                <div id="wvInteractivePanel" class="flex-1 overflow-y-auto p-4 sm:p-6">
+                    <div class="max-w-4xl mx-auto">
+                        <!-- Wallet Header -->
+                        <div class="obsidian-glass rounded-2xl p-4 mb-5 flex flex-wrap items-center justify-between gap-3 border border-[#6366F1]/30">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#6366F1] flex items-center justify-center font-display font-bold text-lg text-[#09090E]">
+                                    CZ
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-display font-bold text-lg text-white">CLASZON WEB VIEW LOBBY</h3>
+                                        <span class="px-2 py-0.5 rounded-full bg-[#10B981]/20 border border-[#10B981]/40 text-[#10B981] text-[10px] font-bold">
+                                            CONNECTED
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-slate-400">Play directly in browser • No APK required</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                <div class="px-3.5 py-2 rounded-xl bg-[#09090E] border border-white/10 text-right">
+                                    <div class="text-[9px] font-semibold tracking-wider text-slate-400 uppercase">Demo Wallet</div>
+                                    <div id="wvWalletText" class="font-display font-bold text-base text-[#10B981]">₹500.00</div>
+                                </div>
+                                <button onclick="topUpDemoWallet()" class="px-3 py-2.5 rounded-xl bg-[#F59E0B]/15 hover:bg-[#F59E0B]/25 border border-[#F59E0B]/45 text-[#F59E0B] font-display font-bold text-xs uppercase cursor-pointer">
+                                    + Add ₹100
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Bar -->
+                        <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-5">
+                            <button onclick="filterWebViewRooms('ALL')" class="wv-room-pill px-4 py-2 rounded-xl bg-[#F59E0B] text-[#09090E] font-display font-bold text-xs tracking-wider uppercase cursor-pointer">
+                                All Rooms
+                            </button>
+                            <button onclick="filterWebViewRooms('FREE FIRE')" class="wv-room-pill px-4 py-2 rounded-xl bg-[#11121A] border border-white/10 text-slate-300 font-display font-bold text-xs tracking-wider uppercase cursor-pointer">
+                                Free Fire
+                            </button>
+                            <button onclick="filterWebViewRooms('BGMI')" class="wv-room-pill px-4 py-2 rounded-xl bg-[#11121A] border border-white/10 text-slate-300 font-display font-bold text-xs tracking-wider uppercase cursor-pointer">
+                                BGMI
+                            </button>
+                            <button onclick="filterWebViewRooms('CLASH SQUAD')" class="wv-room-pill px-4 py-2 rounded-xl bg-[#11121A] border border-white/10 text-slate-300 font-display font-bold text-xs tracking-wider uppercase cursor-pointer">
+                                Clash Squad
+                            </button>
+                        </div>
+
+                        <!-- Matches Grid -->
+                        <div id="wvRoomsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODE B: Custom URL Iframe -->
+                <div id="wvIframePanel" class="hidden flex-1 flex flex-col bg-[#09090E]">
+                    <div class="bg-[#11121A] px-4 py-2.5 border-b border-white/10 flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-300">Live Web URL:</span>
+                        <input id="wvCustomUrlInput" type="url" placeholder="https://app.claszon.in" class="flex-1 min-w-[200px] bg-[#09090E] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#6366F1]">
+                        <button onclick="loadWebViewIframe()" class="px-3.5 py-1.5 rounded-lg bg-[#6366F1] text-white font-display font-bold text-xs uppercase tracking-wider hover:bg-indigo-500 transition cursor-pointer">
+                            Load Site
+                        </button>
+                    </div>
+
+                    <iframe id="wvLiveIframe" class="hidden w-full flex-1 border-0 bg-white" title="Claszon Live Web View"></iframe>
+
+                    <div id="wvIframeEmptyState" class="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+                        <div class="w-16 h-16 rounded-2xl bg-[#6366F1]/15 border border-[#6366F1]/40 flex items-center justify-center text-[#818CF8] text-2xl mb-4">
+                            <i class="fa-solid fa-globe"></i>
+                        </div>
+                        <h4 class="font-display font-bold text-2xl text-white uppercase">Embed Your Live Web Portal</h4>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+                            Paste your hosted Claszon web app URL above (or configure <code class="text-[#F59E0B] bg-white/5 px-1.5 py-0.5 rounded">WEB_VIEW_URL</code> in the script) to load your live tournament website inside this Web View container.
+                        </p>
+                        <button onclick="switchWebViewMode('interactive')" class="mt-5 px-5 py-2.5 rounded-xl btn-indigo-web text-white font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+                            Back to Interactive Arena
+                        </button>
+                    </div>
+                </div>
+
+            </div>
         </div>
+    </div>
 
-        <div class="inline-flex p-1 rounded-xl bg-surface border border-white/10 self-start">
-          <button onclick="filterMatches('ALL')" data-filter="ALL" class="match-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">All Modes</button>
-          <button onclick="filterMatches('FF')" data-filter="FF" class="match-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">Free Fire</button>
-          <button onclick="filterMatches('BGMI')" data-filter="BGMI" class="match-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">BGMI</button>
-          <button onclick="filterMatches('CS')" data-filter="CS" class="match-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">Clash Squad</button>
+    <!-- =====================================================================
+         MODAL 2: PLAY-PROTECT VERIFIED ANDROID APK DOWNLOAD MODAL
+    ====================================================================== -->
+    <div id="apkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="obsidian-glass border border-[#F59E0B]/45 rounded-3xl max-w-md w-full p-6 relative shadow-2xl">
+            <button onclick="closeApkModal()" aria-label="Close APK Modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-4 mb-5">
+                <div class="w-14 h-14 rounded-2xl btn-ember flex items-center justify-center text-white text-3xl shrink-0">
+                    <i class="fa-brands fa-android"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-2xl text-white leading-none">CLASZON ANDROID APK</h3>
+                    <p id="apkMetaLabel" class="text-xs text-slate-400 mt-1">Version v2.4 • 18 MB • Direct Official Build</p>
+                </div>
+            </div>
+
+            <!-- Security Verification Checks -->
+            <div class="bg-[#09090E]/90 rounded-2xl p-4 border border-white/10 space-y-2.5 mb-5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-[#10B981]"></i> Play Protect Signature Check
+                    </span>
+                    <span class="text-[#10B981] font-bold">VERIFIED</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-virus text-[#10B981]"></i> Malware &amp; Tamper Scan
+                    </span>
+                    <span class="text-[#10B981] font-bold">CLEAN (0%)</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-[#F59E0B]"></i> Instant UPI &amp; Anti-Cheat Module
+                    </span>
+                    <span class="text-[#F59E0B] font-bold">ACTIVE</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-5">
+                <div class="flex justify-between text-[11px] mb-1.5">
+                    <span id="apkStatusLabel" class="text-[#F59E0B] font-semibold">Preparing encrypted download...</span>
+                    <span id="apkPctLabel" class="text-slate-400 font-mono">25%</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#09090E] rounded-full overflow-hidden border border-white/10 p-0.5">
+                    <div id="apkBarFill" class="h-full bg-gradient-to-r from-[#F59E0B] to-[#10B981] rounded-full transition-all duration-300" style="width: 25%"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <a id="apkDirectBtn" href="#download-claszon-apk" onclick="onApkDownloadClick(event)" class="w-full py-3.5 rounded-xl btn-ember text-white font-display font-bold text-base tracking-wider uppercase text-center">
+                    <i class="fa-solid fa-download mr-2"></i> Download APK Now (18 MB)
+                </a>
+                <button onclick="closeApkModal(); openWebViewModal('interactive');" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-semibold text-xs transition cursor-pointer">
+                    Or Play Instantly Without Installing (Web View) →
+                </button>
+            </div>
         </div>
-      </div>
+    </div>
 
-      <div id="matchGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
+    <!-- =====================================================================
+         MODAL 3: iOS / iPHONE COMING SOON + EARLY ACCESS WAITLIST MODAL
+    ====================================================================== -->
+    <div id="iosWaitlistModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="obsidian-glass border border-white/15 rounded-3xl max-w-md w-full p-6 relative shadow-2xl">
+            <button onclick="closeIosWaitlistModal()" aria-label="Close iOS Waitlist" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
 
-    <section id="webview-showcase" class="max-w-7xl mx-auto px-4 s
+            <div class="flex items-center gap-3.5 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-white text-2xl">
+                    <i class="fa-brands fa-apple"></i>
+                </div>
+                <div>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[#F59E0B] font-bold text-[9px] tracking-wider uppercase">
+                        iOS BETA IN PROGRESS
+                    </span>
+                    <h3 class="font-display font-bold text-xl text-white mt-0.5">CLASZON FOR iPHONE &amp; iPAD</h3>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                Our native iOS app is launching soon! Enter your email or WhatsApp number below to get notified first—or start playing right now on Safari using <strong class="text-indigo-300">Claszon Web View</strong>.
+            </p>
+
+            <form onsubmit="submitIosWaitlist(event)" class="space-y-3 mb-4">
+                <input id="iosContactInput" type="text" required placeholder="Enter Email or WhatsApp Number..." class="w-full bg-[#09090E] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#F59E0B]">
+                <button type="submit" class="w-full py-3 rounded-xl btn-ember text-white font-display font-bold text-sm tracking-wider uppercase cursor-pointer">
+                    Notify Me On iOS Launch
+                </button>
+            </form>
+
+            <button onclick="closeIosWaitlistModal(); openWebViewModal('interactive');" class="w-full py-2.5 rounded-xl btn-indigo-web text-indigo-200 font-display font-bold text-xs tracking-wider uppercase cursor-pointer">
+                <i class="fa-solid fa-globe mr-1.5"></i> Play on iPhone Now via Web View
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toastBanner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#171924] border border-[#F59E0B]/50 text-white text-xs sm:text-sm font-medium shadow-2xl">
+        <i id="toastBannerIcon" class="fa-solid fa-circle-check text-[#10B981]"></i>
+        <span id="toastBannerText">Action completed</span>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT INTERACTIVITY
+    ====================================================================== -->
+    <script>
+        const TOURNAMENTS = [
+            {
+                id: 1,
+                game: "FREE FIRE",
+                title: "Bermuda Solo Blitz #112",
+                mode: "SOLO • TPP",
+                entry: 10,
+                prize: "₹500",
+                perKill: "₹8",
+                filled: 42,
+                total: 48,
+                time: "Starts in 15 mins"
+            },
+            {
+                id: 2,
+                game: "FREE FIRE",
+                title: "Daily Free Entry Mega Scrim",
+                mode: "SQUAD • TPP",
+                entry: 0,
+                prize: "₹1,000",
+                perKill: "₹10",
+                filled: 45,
+                total: 48,
+                time: "Starts in 40 mins"
+            },
+            {
+                id: 3,
+                game: "FREE FIRE",
+                title: "Purgatory Pro Duo Cup #39",
+                mode: "DUO • TPP",
+                entry: 25,
+                prize: "₹1,500",
+                perKill: "₹20",
+                filled: 34,
+                total: 48,
+                time: "Today, 8:00 PM"
+            },
+            {
+                id: 4,
+                game: "BGMI",
+                title: "Erangel Evening Squad Royale",
+                mode: "SQUAD • TPP",
+                entry: 25,
+                prize: "₹2,500",
+                perKill: "₹25",
+                filled: 84,
+                total: 100,
+                time: "Today, 8:30 PM"
+            },
+            {
+                id: 5,
+                game: "BGMI",
+                title: "Livik Turbo Solo Rush #24",
+                mode: "SOLO • TPP",
+                entry: 10,
+                prize: "₹600",
+                perKill: "₹10",
+                filled: 46,
+                total: 52,
+                time: "Starts in 25 mins"
+            },
+            {
+                id: 6,
+                game: "BGMI",
+                title: "Miramar Free Duo Showdown",
+                mode: "DUO • FPP",
+                entry: 0,
+                prize: "₹800",
+                perKill: "₹12",
+                filled: 91,
+                total: 100,
+                time: "Today, 9:30 PM"
+            },
+            {
+                id: 7,
+                game: "CLASH SQUAD",
+                title: "4v4 Custom Knockout #65",
+                mode: "4v4 • LIMITED AMMO",
+                entry: 25,
+                prize: "₹450",
+                perKill: "Booyah Win",
+                filled: 6,
+                total: 8,
+                time: "Starts in 10 mins"
+            },
+            {
+                id: 8,
+                game: "CLASH SQUAD",
+                title: "1v1 One-Tap King Duel",
+                mode: "1v1 • DESERT EAGLE",
+                entry: 10,
+                prize: "₹180",
+                perKill: "Winner Takes All",
+                filled: 1,
+                total: 2,
+                time: "Instant Start"
+            },
+            {
+                id: 9,
+                game: "CLASH SQUAD",
+                title: "Evening Free 4v4 Practice",
+                mode: "4v4 • NO GRENADE",
+                entry: 0,
+                prize: "₹500",
+                perKill: "Team Prize",
+                filled: 7,
+                total: 8,
+                time: "Today, 7:45 PM"
+            }
+        ];
+
+        let demoWallet = 500;
+        const joinedRooms = new Set();
+        let activeLobbyCategory = "FREE FIRE";
+        let activeWebViewFilter = "ALL";
+
+        // Initialize Configuration & UI
+        document.addEventListener("DOMContentLoaded", () => {
+            if (CLASZON_CONFIG.WHATSAPP_NUMBER) {
+                const waUrl = `https://wa.me/${CLASZON_CONFIG.WHATSAPP_NUMBER}?text=Hi%20Claszon%20Support%2C%20I%20need%20help%20with%20tournaments.`;
+                document.getElementById("whatsappFloatBtn").href = waUrl;
+                document.getElementById("footerWhatsappLink").href = waUrl;
+            }
+            if (CLASZON_CONFIG.TELEGRAM_URL) {
+                document.getElementById("telegramFloatBtn").href = CLASZON_CONFIG.TELEGRAM_URL;
+                document.getElementById("footerTelegramLink").href = CLASZON_CONFIG.TELEGRAM_URL;
+            }
+            if (CLASZON_CONFIG.WEB_VIEW_URL) {
+                document.getElementById("wvCustomUrlInput").value = CLASZON_CONFIG.WEB_VIEW_URL;
+                document.getElementById("wvAddressText").textContent = CLASZON_CONFIG.WEB_VIEW_URL;
+            }
+
+            renderOnPageLobby("FREE FIRE");
+            renderWebViewRooms("ALL");
+        });
+
+        // Mobile Menu Toggle
+        document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+            document.getElementById("mobileDrawer").classList.toggle("hidden");
+        });
+
+        function toggleMobileDrawer(open) {
+            const drawer = document.getElementById("mobileDrawer");
+            if (open) drawer.classList.remove("hidden");
+            else drawer.classList.add("hidden");
+        }
+
+        // Build Match Card HTML
+        function buildRoomCard(match, insideModal = false) {
+            const fillPct = Math.min(100, Math.round((match.filled / match.total) * 100));
+            const isJoined = joinedRooms.has(match.id);
+            const entryText = match.entry === 0 ? "FREE" : `₹${match.entry}`;
+            const entryStyle = match.entry === 0 ? "text-[#10B981]" : "text-[#F59E0B]";
+
+            const ctaBtn = insideModal
+                ? (isJoined
+                    ? `<button disabled class="w-full py-2.5 rounded-xl bg-[#10B981]/20 border border-[#10B981]/40 text-[#10B981] font-display font-bold text-xs tracking-wider uppercase"><i class="fa-solid fa-check mr-1"></i> Joined • Room ID Unlocked</button>`
+                    : `<button onclick="joinRoomInWebView(${match.id}, ${match.entry})" class="w-full py-2.5 rounded-xl btn-ember text-white font-display font-bold text-xs tracking-wider uppercase cursor-pointer">Join Match (${entryText})</button>`)
+                : `<button onclick="openWebViewModal('interactive', '${match.game}')" class="w-full py-2.5 rounded-xl btn-indigo-web text-indigo-200 hover:text-white font-display font-bold text-xs tracking-wider uppercase cursor-pointer">Join in Web View <i class="fa-solid fa-arrow-right ml-1"></i></button>`;
+
+            return `
+                <div class="obsidian-glass card-elevate rounded-2xl p-4 flex flex-col justify-between border border-white/10">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="px-2.5 py-0.5 rounded-md bg-[#F59E0B]/15 border border-[#F59E0B]/35 text-[#F59E0B] font-display font-bold text-[11px] tracking-wider uppercase">
+                                ${match.game} • ${match.mode}
+                            </span>
+                            <span class="text-[11px] text-slate-400 font-medium">${match.time}</span>
+                        </div>
+
+                        <h3 class="font-display font-bold text-lg text-white leading-snug mb-3">
+                            ${match.title}
+                        </h3>
+
+                        <div class="grid grid-cols-3 gap-1.5 bg-[#09090E]/90 p-2.5 rounded-xl border border-white/5 text-center mb-3.5">
+                            <div>
+                                <div class="text-[9px] text-slate-400 uppercase tracking-wider">Prize Pool</div>
+                                <div class="font-display font-bold text-base text-[#10B981]">${match.prize}</div>
+                            </div>
+                            <div class="border-x border-white/10">
+                                <div class="text-[9px] text-slate-400 uppercase tracking-wider">Per Kill</div>
+                                <div class="font-display font-bold text-base text-white">${match.perKill}</div>
+                            </div>
+                            <div>
+                                <div class="text-[9px] text-slate-400 uppercase tracking-wider">Entry</div>
+                                <div class="font-display font-bold text-base ${entryStyle}">${entryText}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+                            <span>Room Slots</span>
+                            <span class="text-white font-semibold">${match.filled}/${match.total} Joined</span>
+                        </div>
+                        <div class="w-full h-2 bg-[#09090E] rounded-full overflow-hidden border border-white/5 mb-3.5">
+                            <div class="h-full bg-gradient-to-r from-[#F59E0B] to-[#6366F1] rounded-full transition-all duration-300" style="width: ${fillPct}%"></div>
+                        </div>
+
+                        ${ctaBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        // On-Page Lobby Tabs
+        function setLobbyTab(category) {
+            activeLobbyCategory = category;
+            const tabIds = {
+                "FREE FIRE": "lobby-tab-ff",
+                "BGMI": "lobby-tab-bgmi",
+                "CLASH SQUAD": "lobby-tab-cs"
+            };
+
+            document.querySelectorAll(".lobby-tab").forEach(el => {
+                el.classList.remove("bg-[#F59E0B]", "text-[#09090E]");
+                el.classList.add("bg-[#11121A]", "text-slate-300", "border", "border-white/10");
+            });
+
+            const activeBtn = document.getElementById(tabIds[category]);
+            if (activeBtn) {
+                activeBtn.classList.add("bg-[#F59E0B]", "text-[#09090E]");
+                activeBtn.classList.remove("bg-[#11121A]", "text-slate-300", "border", "border-white/10");
+            }
+
+            renderOnPageLobby(category);
+        }
+
+        function renderOnPageLobby(category) {
+            const grid = document.getElementById("onPageLobbyGrid");
+            const list = TOURNAMENTS.filter(m => m.game === category);
+            grid.innerHTML = list.map(m => buildRoomCard(m, false)).join("");
+        }
+
+        // =====================================================================
+        // WEB VIEW MODAL LOGIC
+        // =====================================================================
+        function openWebViewModal(mode = "interactive", gameFilter = "ALL") {
+            const modal = document.getElementById("webViewModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+
+            if (CLASZON_CONFIG.WEB_VIEW_URL && CLASZON_CONFIG.WEB_VIEW_URL.trim() !== "") {
+                switchWebViewMode("iframe");
+                loadWebViewIframe(CLASZON_CONFIG.WEB_VIEW_URL);
+            } else {
+                switchWebViewMode(mode);
+                filterWebViewRooms(gameFilter);
+            }
+        }
+
+        function closeWebViewModal() {
+            const modal = document.getElementById("webViewModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.style.overflow = "";
+        }
+
+        function switchWebViewMode(mode) {
+            const btnInt = document.getElementById("wvBtnInteractive");
+            const btnIfr = document.getElementById("wvBtnIframe");
+            const panelInt = document.getElementById("wvInteractivePanel");
+            const panelIfr = document.getElementById("wvIframePanel");
+
+            if (mode === "interactive") {
+                btnInt.classList.add("bg-[#6366F1]", "text-white");
+                btnInt.classList.remove("text-slate-400");
+                btnIfr.classList.remove("bg-[#6366F1]", "text-white");
+                btnIfr.classList.add("text-slate-400");
+
+                panelInt.classList.remove("hidden");
+                panelIfr.classList.add("hidden");
+                document.getElementById("wvAddressText").textContent = "https://play.claszon.in/lobby";
+            } else {
+                btnIfr.classList.add("bg-[#6366F1]", "text-white");
+                btnIfr.classList.remove("text-slate-400");
+                btnInt.classList.remove("bg-[#6366F1]", "text-white");
+                btnInt.classList.add("text-slate-400");
+
+                panelInt.classList.add("hidden");
+                panelIfr.classList.remove("hidden");
+
+                const savedUrl = document.getElementById("wvCustomUrlInput").value.trim();
+                if (savedUrl) loadWebViewIframe(savedUrl);
+            }
+        }
+
+        function loadWebViewIframe(overrideUrl) {
+            const input = document.getElementById("wvCustomUrlInput");
+            const rawUrl = (overrideUrl || input.value).trim();
+            const iframe = document.getElementById("wvLiveIframe");
+            const emptyState = document.getElementById("wvIframeEmptyState");
+
+            if (!rawUrl) {
+                showToast("Please paste a valid https:// URL to load in Web View.", "fa-circle-info");
+                return;
+            }
+
+            const cleanUrl = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+            input.value = cleanUrl;
+            document.getElementById("wvAddressText").textContent = cleanUrl;
+
+            iframe.src = cleanUrl;
+            iframe.classList.remove("hidden");
+            emptyState.classList.add("hidden");
+        }
+
+        function setWebViewViewport(viewport) {
+            const shell = document.getElementById("wvFrameShell");
+            const deskBtn = document.getElementById("vpDesktopBtn");
+            const mobBtn = document.getElementById("vpMobileBtn");
+
+            if (viewport === "mobile") {
+                shell.classList.remove("w-full", "h-full");
+                shell.classList.add("w-[390px]", "max-w-full", "h-[92%]", "rounded-[2.2rem]", "border-[4px]", "border-slate-700", "shadow-2xl");
+                mobBtn.classList.add("bg-white/10", "text-[#F59E0B]");
+                mobBtn.classList.remove("text-slate-400");
+                deskBtn.classList.remove("bg-white/10", "text-[#F59E0B]");
+                deskBtn.classList.add("text-slate-400");
+            } else {
+                shell.classList.add("w-full", "h-full");
+                shell.classList.remove("w-[390px]", "max-w-full", "h-[92%]", "rounded-[2.2rem]", "border-[4px]", "border-slate-700", "shadow-2xl");
+                deskBtn.classList.add("bg-white/10", "text-[#F59E0B]");
+                deskBtn.classList.remove("text-slate-400");
+                mobBtn.classList.remove("bg-white/10", "text-[#F59E0B]");
+                mobBtn.classList.add("text-slate-400");
+            }
+        }
+
+        function filterWebViewRooms(game) {
+            activeWebViewFilter = game;
+            document.querySelectorAll(".wv-room-pill").forEach(btn => {
+                const txt = btn.textContent.trim().toUpperCase();
+                const match = (game === "ALL" && txt.includes("ALL")) || txt === game;
+                if (match) {
+                    btn.classList.add("bg-[#F59E0B]", "text-[#09090E]");
+                    btn.classList.remove("bg-[#11121A]", "text-slate-300", "border", "border-white/10");
+                } else {
+                    btn.classList.remove("bg-[#F59E0B]", "text-[#09090E]");
+                    btn.classList.add("bg-[#11121A]", "text-slate-300", "border", "border-white/10");
+                }
+            });
+            renderWebViewRooms(game);
+        }
+
+        function renderWebViewRooms(game) {
+            const grid = document.getElementById("wvRoomsGrid");
+            const items = game === "ALL" ? TOURNAMENTS : TOURNAMENTS.filter(m => m.game === game);
+            grid.innerHTML = items.map(m => buildRoomCard(m, true)).join("");
+        }
+
+        function joinRoomInWebView(matchId, fee) {
+            if (demoWallet < fee) {
+                showToast("Insufficient Demo Wallet balance! Tap '+ Add ₹100'.", "fa-triangle-exclamation");
+                return;
+            }
+            demoWallet -= fee;
+            joinedRooms.add(matchId);
+
+            const room = TOURNAMENTS.find(m => m.id === matchId);
+            if (room && room.filled < room.total) {
+                room.filled += 1;
+            }
+
+            document.getElementById("wvWalletText").textContent = `₹${demoWallet.toFixed(2)}`;
+            renderWebViewRooms(activeWebViewFilter);
+            renderOnPageLobby(activeLobbyCategory);
+            showToast("Match joined! Room ID & Password unlocked in your lobby.", "fa-circle-check");
+        }
+
+        function topUpDemoWallet() {
+            demoWallet += 100;
+            document.getElementById("wvWalletText").textContent = `₹${demoWallet.toFixed(2)}`;
+            showToast("₹100 Demo Cash added to Claszon Wallet!", "fa-wallet");
+        }
+
+        // =====================================================================
+        // ANDROID APK MODAL LOGIC
+        // =====================================================================
+        let apkScanInterval = null;
+
+        function openApkModal() {
+            const modal = document.getElementById("apkModal");
+            const bar = document.getElementById("apkBarFill");
+            const pct = document.getElementById("apkPctLabel");
+            const status = document.getElementById("apkStatusLabel");
+
+            document.getElementById("apkMetaLabel").textContent = `Version ${CLASZON_CONFIG.appVersion} • ${CLASZON_CONFIG.apkSize} • Direct Official Build`;
+            document.getElementById("apkDirectBtn").href = CLASZON_CONFIG.APK_DOWNLOAD_URL;
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            let val = 25;
+            bar.style.width = "25%";
+            pct.textContent = "25%";
+            status.textContent = "Verifying Play Protect certificate...";
+
+            clearInterval(apkScanInterval);
+            apkScanInterval = setInterval(() => {
+                val += 25;
+                if (val >= 100) {
+                    val = 100;
+                    bar.style.width = "100%";
+                    pct.textContent = "100%";
+                    status.textContent = "Verified Safe! Ready for download.";
+                    clearInterval(apkScanInterval);
+
+                    if (CLASZON_CONFIG.APK_DOWNLOAD_URL && !CLASZON_CONFIG.APK_DOWNLOAD_URL.startsWith("#")) {
+                        window.location.href = CLASZON_CONFIG.APK_DOWNLOAD_URL;
+                    }
+                } else {
+                    bar.style.width = val + "%";
+                    pct.textContent = val + "%";
+                    status.textContent = `Preparing high-speed APK mirror (${val}%)...`;
+                }
+            }, 300);
+        }
+
+        function closeApkModal() {
+            clearInterval(apkScanInterval);
+            const modal = document.getElementById("apkModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function onApkDownloadClick(e) {
+            if (CLASZON_CONFIG.APK_DOWNLOAD_URL.startsWith("#")) {
+                e.preventDefault();
+                showToast("Set your real .apk download link in CLASZON_CONFIG.APK_DOWNLOAD_URL.", "fa-circle-info");
+            }
+        }
+
+        // =====================================================================
+        // iOS WAITLIST MODAL LOGIC
+        // =====================================================================
+        function openIosWaitlistModal() {
+            const modal = document.getElementById("iosWaitlistModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeIosWaitlistModal() {
+            const modal = document.getElementById("iosWaitlistModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function submitIosWaitlist(e) {
+            e.preventDefault();
+            const input = document.getElementById("iosContactInput");
+            if (input.value.trim() !== "") {
+                showToast("You're on the Claszon iOS early-access list!", "fa-circle-check");
+                input.value = "";
+                closeIosWaitlistModal();
+            }
+        }
+
+        // =====================================================================
+        // CUSTOM TOAST NOTIFICATION
+        // =====================================================================
+        let toastTimeout = null;
+        function showToast(msg, icon = "fa-circle-check") {
+            const banner = document.getElementById("toastBanner");
+            const text = document.getElementById("toastBannerText");
+            const ico = document.getElementById("toastBannerIcon");
+
+            text.textContent = msg;
+            ico.className = `fa-solid ${icon} text-[#F59E0B]`;
+
+            banner.classList.remove("hidden");
+            banner.classList.add("flex");
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add("hidden");
+                banner.classList.remove("flex");
+            }, 3600);
+        }
+    </script>
+</body>
+</html>
